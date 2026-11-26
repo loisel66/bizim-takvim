@@ -1,0 +1,2865 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#D4AEBD">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Biz">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Bizim Takvim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&display=swap">
+<style>
+/* Layout: tek sütunlu, telefon öncelikli tatlı bir uygulama. Kayan kapak, altta sekme çubuğu, tam ekran gün/mektup sayfaları. Bilerek tek (açık) tema. */
+:root{
+color-scheme:light;
+--bg:#D4AEBD; --surface:#EAD3DC; --paper:#EEDDD8; --ink:#33152A; --muted:#6C4559; --line:#C496A8;
+--rose:#E0447A; --rose-deep:#BE3166; --rose-soft:#E9C0CF; --peach:#F59473; --lilac:#957ADF; --lilac-soft:#DDD0F1;
+--on:#FFFFFF; --danger:#C62E45;
+--display:"Fraunces", Georgia, "Times New Roman", serif;
+--body:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+--hand:"Caveat", "Segoe Print", "Bradley Hand", cursive;
+--r:20px;
+}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+.gate{position:fixed;inset:0;z-index:200;background:var(--bg);padding:0 16px}
+.gate .field{text-align:center}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));
+padding-block:0 calc(92px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
+.bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;
+background:radial-gradient(70vmax 50vmax at 105% -5%, #C6919F 0%, rgba(198,145,159,0) 60%),
+radial-gradient(60vmax 45vmax at -15% 45%, #D9AE9F 0%, rgba(217,174,159,0) 60%),
+radial-gradient(50vmax 40vmax at 80% 110%, #B9A6D6 0%, rgba(185,166,214,0) 60%), var(--bg)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--rose-deep)}
+:focus-visible{outline:2.5px solid var(--rose);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto}
+.muted{color:var(--muted)} .small{font-size:13px}
+h1,h2,h3,h4{margin:0;font-weight:500}
+.hand{font-family:var(--hand);font-weight:700}
+h2.sec{font-family:var(--display);font-size:30px;line-height:1.1;letter-spacing:-.01em}
+.sub{font-family:var(--hand);font-size:22px;color:var(--rose);line-height:1}
+svg{display:block}
+.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* Butonlar & alanlar */
+.btn{border:0;border-radius:999px;padding:11px 20px;background:var(--rose);color:var(--on);font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:8px;justify-content:center;box-shadow:0 6px 16px -8px rgba(232,69,126,.8)}
+.btn:hover{background:var(--rose-deep)}
+.btn.ghost{background:var(--surface);color:var(--rose-deep);border:1.5px solid var(--line);box-shadow:none}
+.btn.small{padding:8px 14px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.iconbtn{border:0;background:transparent;width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;color:var(--ink);flex:none}
+.iconbtn:hover{background:var(--rose-soft)}
+.field{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:11px 14px;min-width:0}
+.field:focus{outline:none;border-color:var(--rose)}
+textarea.field{resize:vertical;min-height:90px}
+.field::placeholder{color:#9B7385}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row > .field{flex:1 1 160px}
+.card{background:var(--surface);border-radius:var(--r);padding:16px;box-shadow:0 1px 0 var(--line), 0 10px 30px -18px rgba(200,51,106,.35)}
+.stack{display:grid;gap:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:var(--rose-soft);color:var(--rose-deep);font-size:12.5px;font-weight:800;max-width:100%}
+.pill.lilac{background:var(--lilac-soft);color:#6B4FC7}
+.empty{padding:22px 16px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:16px;font-size:14px;background:rgba(234,211,220,.45)}
+
+/* Giriş & kilit */
+.screen{min-height:100vh;display:grid;place-items:center;text-align:center;padding-block:40px}
+.mark{font-family:var(--display);font-style:italic;font-size:52px;line-height:1;color:var(--ink)}
+.mark i{color:var(--rose);font-style:normal}
+.lockbox{display:grid;gap:14px;justify-items:center;width:100%;max-width:290px}
+.pin{width:100%;text-align:center;font-size:26px;letter-spacing:.45em;padding:14px;border:2px solid var(--line);border-radius:18px;background:var(--surface)}
+.pin:focus{outline:none;border-color:var(--rose)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.beat{display:inline-block;animation:beat 1.6s ease-in-out infinite;color:var(--rose)}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+
+/* Kapak */
+.hero{position:relative;padding-top:18px}
+.cover{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/5;max-height:min(66vh,620px);width:100%;max-width:100%;background:var(--rose-soft);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer;box-shadow:0 20px 40px -22px rgba(200,51,106,.65)}
+.track{display:flex;height:100%;transition:transform 1s cubic-bezier(.22,.8,.2,1);will-change:transform}
+.slide{flex:0 0 100%;height:100%;overflow:hidden;position:relative}
+.slide img{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none;pointer-events:none}
+.slide .bgi{object-fit:cover;filter:blur(26px) saturate(1.15) brightness(.92);transform:scale(1.2)}
+.slide .fg{object-fit:contain;transform-origin:50% 45%}
+.slide.on .fg{animation:kb 7s ease-out both}
+@keyframes kb{from{transform:scale(1.05)}to{transform:scale(1)}}
+.cover.solo .slide .fg{animation:kb2 14s ease-in-out infinite alternate}
+@keyframes kb2{from{transform:scale(1)}to{transform:scale(1.045)}}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(60,10,35,.25) 0%,rgba(60,10,35,0) 20%,rgba(60,10,35,0) 45%,rgba(90,15,50,.78) 100%)}
+.herotext{display:grid;gap:2px}
+.hero.has-cover .herotext{position:absolute;left:0;right:0;bottom:0;padding:0 22px 22px;color:#fff;pointer-events:none}
+.hero:not(.has-cover) .herotext{padding-top:10px}
+.herotext .sub{color:#FFD3E3}
+.hero:not(.has-cover) .herotext .sub{color:var(--rose)}
+.count{display:flex;align-items:baseline;gap:10px}
+.count b{font-family:var(--display);font-weight:600;font-size:90px;line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.count span{font-family:var(--hand);font-size:34px;font-weight:700}
+.hero.has-cover .count b{text-shadow:0 4px 30px rgba(90,15,50,.35)}
+.since{opacity:.9;font-weight:600}
+.hero.has-cover .pill{background:rgba(255,255,255,.22);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.dots{position:absolute;top:22px;left:16px;right:116px;display:flex;gap:4px}
+.dots button{flex:1;height:3px;border:0;padding:0;border-radius:2px;background:rgba(255,255,255,.4);overflow:hidden;position:relative}
+.dots button.past{background:#fff}
+.dots button.on::after{content:"";position:absolute;inset:0;background:#fff;transform-origin:left;animation:fill var(--dur,6s) linear forwards}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.covertip{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.24);color:#fff;font-size:12px;font-weight:800;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.covertip svg{width:16px;height:16px}
+.slidecap{position:absolute;top:30px;left:14px;border:0;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;background:rgba(255,255,255,.24);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.coverempty{display:grid;place-items:center;height:100%;color:var(--rose-deep);gap:6px;text-align:center;padding:20px;font-weight:700}
+
+/* Hızlı ekleme */
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.quick button{border:0;background:var(--surface);border-radius:18px;padding:12px 6px;display:grid;justify-items:center;gap:6px;font-weight:800;font-size:13px;color:var(--ink);box-shadow:0 1px 0 var(--line),0 8px 20px -14px rgba(200,51,106,.5)}
+.quick button span.b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.quick .q1 .b{background:var(--rose)} .quick .q2 .b{background:var(--lilac)} .quick .q3 .b{background:var(--peach)}
+.qlabel{font-size:12px;color:var(--muted);text-align:center;margin-top:6px}
+
+/* Geri sayım */
+.cdcard{background:linear-gradient(135deg,var(--rose) 0%,#F2668F 45%,var(--peach) 100%);color:#fff;border-radius:var(--r);padding:16px;box-shadow:0 18px 30px -20px rgba(232,69,126,.9)}
+.cdhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cdcard .sub{color:#fff}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.cd div{text-align:center;padding:8px 0;border-radius:14px;background:rgba(255,255,255,.2)}
+.cd b{display:block;font-family:var(--display);font-weight:600;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums}
+.cd small{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;opacity:.9}
+.cdcard .btn.ghost{background:rgba(255,255,255,.95);border:0;color:var(--rose-deep)}
+.cdcard input.field{border-color:transparent}
+
+/* Kısayol kartları */
+.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sc{border:0;text-align:left;background:var(--surface);border-radius:var(--r);padding:14px;display:grid;gap:6px;min-width:0;box-shadow:0 1px 0 var(--line),0 10px 26px -18px rgba(200,51,106,.5)}
+.sc .ib{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.sc.s1 .ib{background:var(--rose)} .sc.s2 .ib{background:var(--lilac)}
+.sc b{font-family:var(--display);font-weight:600;font-size:17px;line-height:1.15}
+.sc span{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+
+.otd{display:flex;gap:12px;align-items:center;text-align:left;width:100%;border:0;background:var(--surface);border-radius:var(--r);padding:12px;box-shadow:0 1px 0 var(--line)}
+.otd img{width:56px;height:56px;border-radius:14px;object-fit:cover;flex:none;background:var(--rose-soft)}
+
+/* Takvim */
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.calhead h3{font-family:var(--display);font-weight:600;font-size:24px}
+.grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.wd{text-align:center;font-size:11px;color:var(--muted);letter-spacing:.06em;padding:4px 0;font-weight:800}
+.day{position:relative;aspect-ratio:1/1.08;border:0;background:transparent;border-radius:14px;display:flex;flex-direction:column;align-items:center;padding-top:7px;gap:2px;font-variant-numeric:tabular-nums;max-width:100%}
+.day:hover{background:var(--rose-soft)}
+.day .n{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;font-size:14px;font-weight:600}
+.day.out{opacity:.3}
+.day.today .n{font-weight:800;box-shadow:inset 0 0 0 2px var(--ink)}
+.day.ms .n{box-shadow:inset 0 0 0 2px var(--lilac)}
+.day.start .n{background:var(--rose);color:#fff;font-weight:800;box-shadow:none}
+.day.sp:not(.start) .n{background:var(--rose-soft);color:var(--rose-deep);font-weight:800}
+.day .mk{height:14px;font-size:12px;line-height:14px;display:flex;align-items:center}
+.day .dot{width:5px;height:5px;border-radius:50%;background:var(--rose)}
+.day .hrt{position:absolute;top:3px;right:5px;color:var(--rose)}
+.day .hrt svg{width:11px;height:11px;fill:currentColor;stroke:none}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.legend button,.legend span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;border-radius:999px;padding:6px 12px;border:0}
+.legend span{color:var(--muted);background:transparent;padding-left:4px}
+.legend .l1{background:var(--rose-soft);color:var(--rose-deep)}
+.legend .l2{background:var(--lilac-soft);color:#6B4FC7}
+.legend svg{width:12px;height:12px}
+.lg-dot{width:6px;height:6px;border-radius:50%;background:var(--rose)}
+
+/* Alt menü */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(234,211,220,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+padding:6px max(16px, env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px))}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+nav.tabs button{border:0;background:transparent;display:grid;justify-items:center;gap:2px;padding:6px 0;font-size:11.5px;color:var(--muted);font-weight:800;border-radius:14px}
+nav.tabs button[aria-current="page"]{color:var(--rose-deep);background:var(--rose-soft)}
+.views > section{padding-top:6px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding-top:12px}
+.topbar .logo{font-family:var(--display);font-style:italic;font-weight:500;font-size:28px;line-height:1}
+.topbar .logo i{color:var(--rose);font-style:normal}
+.bell{position:relative;background:var(--surface);box-shadow:0 1px 0 var(--line)}
+.bell .badge{position:absolute;top:-2px;right:-2px;min-width:19px;height:19px;border-radius:10px;background:var(--rose);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px;border:2px solid var(--bg)}
+.ping{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:97;width:min(480px,calc(100% - 24px));background:var(--surface);border-radius:20px;padding:10px 12px;display:flex;gap:10px;align-items:center;border:0;text-align:left;box-shadow:0 18px 40px -16px rgba(120,20,60,.6);animation:down .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes down{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}}
+.ping .face,.nitem .face{width:44px;height:44px;border-radius:14px;overflow:hidden;flex:none;display:grid;place-items:center;color:#fff}
+.ping .face img,.nitem .face img{width:100%;height:100%;object-fit:cover}
+.ping .grow,.nitem .grow{flex:1;min-width:0}
+.ping b,.nitem b{font-weight:800}
+.ping .d,.nitem .d{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nitem{display:flex;gap:12px;align-items:center;width:100%;border:0;text-align:left;background:var(--surface);border-radius:18px;padding:10px 12px;box-shadow:0 1px 0 var(--line)}
+.nitem .nd{width:9px;height:9px;border-radius:50%;background:var(--rose);flex:none}
+
+/* Ortak satırlar */
+.list{display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border-radius:16px;min-width:0;box-shadow:0 1px 0 var(--line)}
+.item .grow{flex:1;min-width:0}
+.item .t{font-weight:800;overflow-wrap:anywhere}
+.item .d{font-size:12.5px;color:var(--muted)}
+.check{width:28px;height:28px;border-radius:50%;border:2px solid #A9768B;background:transparent;display:grid;place-items:center;flex:none;padding:0;color:#fff}
+.check.on{background:var(--rose);border-color:var(--rose)}
+.check svg{width:15px;height:15px}
+.item.done .t{text-decoration:line-through;color:var(--muted)}
+.by{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.by img{width:18px;height:18px;border-radius:50%}
+.datebtn{border:0;background:transparent;padding:0;color:var(--rose-deep);font-size:12.5px;font-weight:800}
+
+/* Yaprak takvim (özel günler / dönüm noktaları) */
+.leaf{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:0;background:var(--surface);border-radius:20px;padding:12px;box-shadow:0 1px 0 var(--line),0 10px 24px -18px rgba(200,51,106,.5);min-width:0}
+.leaf .pg{flex:none;width:64px;border-radius:14px;overflow:hidden;text-align:center;background:var(--paper);box-shadow:0 0 0 1.5px var(--line)}
+.leaf .pg .m{display:block;background:var(--rose);color:#fff;font-size:11px;font-weight:800;letter-spacing:.1em;padding:3px 0}
+.leaf.ms .pg .m{background:var(--lilac)}
+.leaf .pg b{display:block;font-family:var(--display);font-weight:600;font-size:28px;line-height:1.1;padding-top:4px;font-variant-numeric:tabular-nums}
+.leaf .pg .y{display:block;font-size:10.5px;color:var(--muted);font-weight:700;padding-bottom:4px}
+.leaf .grow{flex:1;min-width:0;display:grid;gap:3px}
+.leaf .t{font-weight:800;font-size:15.5px;overflow-wrap:anywhere}
+.leaf .rel{font-size:13px;font-weight:800;color:var(--rose-deep)}
+.leaf.ms .rel{color:#6B4FC7}
+.leaf.past{opacity:.78}
+.leaf img.th{width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none}
+.leaf.today{box-shadow:0 0 0 2.5px var(--rose),0 14px 28px -16px rgba(232,69,126,.8)}
+.grp{font-family:var(--hand);font-size:24px;color:var(--rose);margin:16px 0 8px}
+.celeb{border:0;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800;background:var(--lilac-soft);color:#6B4FC7;display:inline-flex;gap:4px;align-items:center;flex:none}
+.celeb.on{background:var(--lilac);color:#fff}
+.celeb svg{width:13px;height:13px}
+
+/* Mektuplar */
+.lhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:14px}
+.paper{position:relative;background:var(--paper);border-radius:24px;padding:22px 20px 18px;box-shadow:0 1px 0 var(--line),0 20px 40px -26px rgba(200,51,106,.6);
+background-image:repeating-linear-gradient(180deg,transparent 0 33px,#DFC2CB 33px 34px);background-position:0 70px}
+.paper h3{font-family:var(--display);font-weight:600;font-size:26px;line-height:1.15;overflow-wrap:anywhere;text-wrap:balance}
+.paper .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px;font-size:12.5px;color:var(--muted);font-weight:700}
+.lcols{display:grid;gap:16px}
+@media (min-width:620px){.lcols.hasSong{grid-template-columns:minmax(0,1fr) 190px}}
+.lbody{font-family:var(--hand);font-size:24px;line-height:34px;white-space:pre-wrap;overflow-wrap:anywhere;color:#4A2537}
+.songcard{align-self:start;background:linear-gradient(160deg,#E5C6D2,#E8D2C8);border-radius:18px;padding:14px;display:grid;gap:8px;justify-items:start;box-shadow:inset 0 0 0 1.5px var(--line)}
+.songcard .sp{width:42px;height:42px;border-radius:50%;background:#1DB954;color:#0B0B0B;display:grid;place-items:center}
+.songcard b{font-weight:800;overflow-wrap:anywhere}
+.songcard a{font-size:13px;font-weight:800;color:var(--rose-deep);text-decoration:none}
+.lmedia{display:grid;gap:10px;margin-top:14px}
+.envelope{position:relative;aspect-ratio:16/10;max-width:100%;border-radius:20px;background:linear-gradient(160deg,#E7BFCE,#DFAABE);overflow:hidden;box-shadow:0 18px 34px -22px rgba(200,51,106,.7);display:grid;place-items:end center;padding-bottom:16%}
+.envelope::before{content:"";position:absolute;inset:0 0 auto 0;height:62%;background:linear-gradient(180deg,#DCA6BA,#D498AE);clip-path:polygon(0 0,100% 0,50% 100%)}
+.envelope .seal{position:absolute;top:50%;left:50%;transform:translate(-50%,-30%);width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#F36A9B,var(--rose-deep));display:grid;place-items:center;color:#fff;box-shadow:0 6px 14px -4px rgba(150,20,70,.6)}
+.envelope .seal svg{width:26px;height:26px;fill:#fff;stroke:none}
+.envelope .etext{position:relative;text-align:center;color:var(--rose-deep);font-weight:800;font-size:14px;padding:0 16px}
+.railhead{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 10px}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 16px 14px;margin:0 -16px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rcard{flex:0 0 68%;max-width:240px;scroll-snap-align:start;border:0;text-align:left;background:var(--surface);border-radius:20px;padding:14px;display:grid;gap:8px;box-shadow:0 1px 0 var(--line),0 12px 24px -18px rgba(200,51,106,.55);min-width:0}
+.rcard.locked{background:linear-gradient(160deg,#E3BFCD,#E6CFC4)}
+.rcard b{font-family:var(--display);font-weight:600;font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+.rcard .prev{font-family:var(--hand);font-size:19px;line-height:1.2;color:#6E4357;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rcard .icons{display:flex;gap:8px;color:var(--muted);align-items:center;font-size:12px;font-weight:800}
+.rcard .icons svg{width:15px;height:15px}
+.rcard.sel{box-shadow:0 0 0 2.5px var(--rose)}
+
+/* Gün & mektup sayfaları */
+.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;
+padding:env(safe-area-inset-top,0px) max(16px, env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px))}
+.sheet .in{max-width:920px;margin:0 auto}
+.sheet.narrow .in{max-width:560px}
+.sheethead{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;gap:6px;padding:10px 0;margin:0 -4px}
+.sheet h2{font-family:var(--display);font-weight:600;font-size:32px;line-height:1.08;text-wrap:balance}
+.meta2{display:grid;gap:12px;margin:12px 0 22px}
+.titlein{border:0;border-bottom:2px dashed var(--line);background:transparent;font-family:var(--hand);font-weight:700;font-size:28px;padding:4px 0;width:100%;border-radius:0;color:var(--rose-deep)}
+.titlein:focus{outline:none;border-bottom-color:var(--rose)}
+.titlein::placeholder{color:#A9768B}
+.moods{display:flex;gap:6px;flex-wrap:wrap}
+.moods button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;background:var(--surface);font-size:20px;line-height:1;box-shadow:0 1px 0 var(--line)}
+.moods button[aria-pressed="true"]{border-color:var(--rose);background:var(--rose-soft);transform:scale(1.08)}
+.switch{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:800;cursor:pointer;width:max-content;max-width:100%}
+.switch input{appearance:none;-webkit-appearance:none;width:42px;height:25px;border-radius:999px;background:#BE91A3;position:relative;margin:0;cursor:pointer;transition:background .2s;flex:none}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked{background:var(--rose)}
+.switch input:checked::after{transform:translateX(17px)}
+.cols{display:grid;gap:26px}
+@media (min-width:760px){.cols{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.cols aside{border-left:2px dashed var(--line);padding-left:26px}}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph{aspect-ratio:1;border-radius:14px;overflow:hidden;border:0;padding:0;background:var(--rose-soft);max-width:100%;width:100%;position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.addph{display:grid;place-items:center;gap:2px;color:var(--rose-deep);font-size:12.5px;font-weight:800;border:2px dashed #B9798F;background:rgba(234,211,220,.55);cursor:pointer}
+.addph span{display:grid;justify-items:center;gap:2px}
+.note{padding:12px 14px;background:var(--surface);border-radius:16px;display:grid;gap:6px;box-shadow:0 1px 0 var(--line)}
+.note p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--hand);font-size:22px;line-height:1.25}
+.song{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface);border-radius:16px;min-width:0;box-shadow:0 1px 0 var(--line)}
+.song .sp{width:36px;height:36px;border-radius:50%;background:#1DB954;color:#0B0B0B;display:grid;place-items:center;flex:none}
+.song .sp svg,.songcard .sp svg{width:16px;height:16px}
+.song a{color:inherit;text-decoration:none;font-weight:800;overflow-wrap:anywhere}
+.song .grow{flex:1;min-width:0}
+.audio{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface);border-radius:16px;box-shadow:0 1px 0 var(--line);min-width:0}
+.audio .aic{width:36px;height:36px;border-radius:50%;background:var(--lilac);color:#fff;display:grid;place-items:center;flex:none}
+.audio audio{flex:1;min-width:0;height:40px;width:100%}
+.blk{display:grid;gap:10px;margin-bottom:26px}
+.blkhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.blkhead h3{font-family:var(--display);font-weight:600;font-size:22px}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:800}
+.chips button[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:#fff}
+.lbl{font-weight:800;font-size:14px}
+
+/* Hedefler */
+.prog{height:10px;border-radius:999px;background:var(--rose-soft);overflow:hidden;margin:10px 0 4px}
+.prog i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--rose),var(--peach));transition:width .6s}
+
+/* Katmanlar */
+.lightbox{position:fixed;inset:0;z-index:90;background:rgba(40,8,24,.94);display:grid;grid-template-rows:auto 1fr auto;color:#fff;
+padding:env(safe-area-inset-top,0px) max(12px, env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px, env(safe-area-inset-left,0px))}
+.lightbox .bar{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+.lightbox .iconbtn{color:#fff}
+.lightbox .iconbtn:hover{background:rgba(255,255,255,.12)}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;margin:auto;min-height:0}
+.lightbox .cap{padding:10px 0 14px;font-size:13px;opacity:.85;text-align:center}
+.modal{position:fixed;inset:0;z-index:95;background:rgba(60,15,35,.4);display:grid;place-items:end center;padding:16px max(16px, env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px))}
+@media (min-width:600px){.modal{place-items:center}}
+.modal .card{max-width:360px;width:100%;display:grid;gap:12px}
+.menu{display:grid;gap:8px}
+.menu button{border:0;background:var(--rose-soft);color:var(--rose-deep);border-radius:16px;padding:14px;font-weight:800;display:flex;gap:10px;align-items:center}
+.menu button.plain{background:transparent;color:var(--muted);justify-content:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:99;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:800;max-width:calc(100% - 32px);text-align:center}
+.banner{font-size:13px;padding:10px 12px;border-radius:14px;background:var(--rose-soft);margin-top:14px}
+.setgrp{display:grid;gap:8px}
+.setgrp label{font-weight:800;font-size:15px}
+.cvt{position:relative}
+.cvt .rm{position:absolute;top:5px;right:5px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(60,15,35,.55);color:#fff;display:grid;place-items:center;padding:0}
+.cvt .rm svg{width:14px;height:14px}
+.cvt .first{position:absolute;left:5px;bottom:5px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--rose);color:#fff;padding:2px 8px;border-radius:999px}
+/* Hikâyeler (Snapchat anıları / Spotify özeti tarzı) */
+.stories{display:flex;gap:12px;overflow-x:auto;padding:16px 16px 2px;margin:0 -16px;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.bub{border:0;background:none;display:grid;justify-items:center;gap:6px;flex:none;width:74px;padding:0;font-size:11.5px;font-weight:800;color:var(--ink)}
+.bub .ring{width:68px;height:68px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,var(--rose),var(--peach),var(--lilac),var(--rose))}
+.bub .ring.seen{background:var(--line)}
+.bub .face{width:100%;height:100%;border-radius:50%;border:3px solid var(--bg);overflow:hidden;display:grid;place-items:center;font-size:26px;color:#fff}
+.bub .face img{width:100%;height:100%;object-fit:cover}
+.bub .l{line-height:1.2;text-align:center;max-width:74px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.g1{background:linear-gradient(140deg,#E0447A,#F59473)} .g2{background:linear-gradient(140deg,#957ADF,#E0447A)}
+.g3{background:linear-gradient(160deg,#5B1F45,#BE3166)} .g4{background:linear-gradient(140deg,#F59473,#E9B45C)}
+.g5{background:linear-gradient(160deg,#3E2A6E,#957ADF)}
+.story{position:fixed;inset:0;z-index:85;background:#2A0E1F;color:#fff;display:grid;grid-template-rows:auto auto 1fr;
+padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);user-select:none;-webkit-user-select:none}
+.sbars{display:flex;gap:4px;padding:10px 12px 0}
+.sbars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.32);overflow:hidden;position:relative}
+.sbars i.past{background:#fff}
+.sbars i.on::after{content:"";position:absolute;inset:0;background:#fff;transform-origin:left;animation:fill var(--d,5s) linear forwards}
+.story.paused .sbars i.on::after{animation-play-state:paused}
+.shead{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.shead .av{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;display:grid;place-items:center;font-size:16px}
+.shead .av img{width:100%;height:100%;object-fit:cover}
+.shead b{font-weight:800;font-size:14px;display:block} .shead small{opacity:.75;font-size:12px}
+.shead .iconbtn{color:#fff;margin-left:auto} .shead .iconbtn:hover{background:rgba(255,255,255,.12)}
+.sstage{position:relative;overflow:hidden;margin:0 8px 10px;border-radius:22px;touch-action:none;cursor:pointer}
+.sslide{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:28px 22px;animation:sin .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sin{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+.sslide img.bgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(30px) brightness(.7);transform:scale(1.2)}
+.sslide img.fg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:kb 6s ease-out both}
+.sslide .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 20px 22px;background:linear-gradient(180deg,rgba(30,8,20,0),rgba(30,8,20,.75));text-align:left}
+.sslide .cap b{font-family:var(--hand);font-size:28px;line-height:1.1;display:block;overflow-wrap:anywhere}
+.sslide .cap span{font-size:13px;font-weight:700;opacity:.85}
+.sbig{font-family:var(--display);font-weight:600;font-size:clamp(72px,26vw,150px);line-height:.95;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.shand{font-family:var(--hand);font-size:clamp(30px,8vw,44px);line-height:1.1;overflow-wrap:anywhere}
+.stxt{font-family:var(--hand);font-size:clamp(26px,7vw,36px);line-height:1.25;white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:hidden}
+.ssmall{font-weight:800;font-size:14px;opacity:.85;letter-spacing:.02em}
+.sinner{display:grid;gap:14px;justify-items:center;max-width:440px}
+.sspot{display:inline-flex;align-items:center;gap:8px;background:#1DB954;color:#0B0B0B;border-radius:999px;padding:11px 18px;font-weight:800;text-decoration:none}
+.sspot svg{width:16px;height:16px}
+.semoji{font-size:clamp(80px,26vw,140px);line-height:1}
+.remind{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:30;width:min(520px,calc(100% - 32px));background:var(--surface);border-radius:22px;padding:12px;display:flex;gap:12px;align-items:center;box-shadow:0 20px 40px -18px rgba(120,20,60,.55);animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}
+.remind .face{width:54px;height:54px;border-radius:16px;overflow:hidden;flex:none;display:grid;place-items:center;font-size:24px;color:#fff}
+.remind .face img{width:100%;height:100%;object-fit:cover}
+.remind .grow{flex:1;min-width:0}
+.remind b{display:block;font-weight:800;overflow-wrap:anywhere}
+.remind .sub{font-size:20px}
+.fade-in{animation:fadein .5s ease both}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="bgfx" aria-hidden="true"></div>
+
+<div id="loading" class="screen"><div><div class="mark">biz<i>.</i></div><p class="muted small" id="loadMsg">Anılarımız yükleniyor <span class="beat">♥</span></p></div></div>
+
+<div id="lock" class="screen" hidden>
+<form class="lockbox" id="lockForm">
+<div class="mark">biz<i>.</i></div>
+<p class="sub" style="margin:0">bizim küçük dünyamız</p>
+<input id="pinIn" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="PIN kodu" placeholder="••••••">
+<button class="btn" type="submit" style="width:100%">Aç</button>
+<p class="small" id="pinErr" style="color:var(--danger);margin:0" hidden>PIN yanlış, tekrar dene.</p>
+</form>
+</div>
+
+<div id="app" hidden>
+<div class="wrap views">
+<div class="topbar"><span class="logo">biz<i>.</i></span><button class="iconbtn bell" id="bell" type="button" aria-label="Bildirimler"><span data-ic="bell"></span><span class="badge" id="badge" hidden></span></button></div>
+<!-- TAKVİM -->
+<section id="v-cal">
+<div class="hero" id="hero">
+<div class="cover" id="cover" role="button" tabindex="0" aria-label="Kapak fotoğrafını değiştir">
+<div class="track" id="track"></div>
+<div class="shade"></div>
+<div class="dots" id="dots"></div>
+<span class="covertip" aria-hidden="true"><span data-ic="image"></span>Değiştir</span>
+</div>
+<div class="herotext">
+<div class="sub">birlikte</div>
+<div class="count"><b id="dayNum">–</b><span id="dayWord">günümüz</span></div>
+<div class="since" id="since"></div>
+<div id="todayMs"></div>
+</div>
+</div>
+
+<div class="stories" id="stories" aria-label="Hikâyelerimiz"></div>
+
+<div class="quick">
+<button type="button" class="q1" id="qPhoto"><span class="b" data-icb="camera"></span>Fotoğraf</button>
+<button type="button" class="q2" id="qAudio"><span class="b" data-icb="mic"></span>Ses kaydı</button>
+<button type="button" class="q3" id="qNote"><span class="b" data-icb="pen"></span>Not</button>
+</div>
+<p class="qlabel">Bugüne ekle</p>
+
+<div class="stack" style="margin-top:18px">
+<div class="cdcard" id="cdCard"></div>
+<div class="shortcuts">
+<button type="button" class="sc s1" id="scSpecial"><span class="ib" data-icb="heart"></span><b>Özel günlerimiz</b><span id="scSpecialSub"></span></button>
+<button type="button" class="sc s2" id="scMs"><span class="ib" data-icb="star"></span><b>Dönüm noktaları</b><span id="scMsSub"></span></button>
+</div>
+<div id="otd"></div>
+<div class="card">
+<div class="calhead">
+<button class="iconbtn" id="prevM" aria-label="Önceki ay"></button>
+<h3 id="monthLabel"></h3>
+<button class="iconbtn" id="nextM" aria-label="Sonraki ay"></button>
+</div>
+<div class="grid7" id="wdRow"></div>
+<div class="grid7" id="calGrid"></div>
+<div class="legend">
+<button type="button" class="l1" id="lgSpecial"></button>
+<button type="button" class="l2" id="lgMs"></button>
+<span><i class="lg-dot"></i>Anı var</span>
+</div>
+</div>
+<button class="btn ghost" id="toToday" type="button">Bugüne git</button>
+</div>
+</section>
+
+<!-- MEKTUPLAR -->
+<section id="v-letters" hidden>
+<div class="lhead">
+<div><div class="sub">sana yazdıklarım</div><h2 class="sec">Mektuplarımız</h2></div>
+<button class="btn small" type="button" id="newLetter"><span data-ic="pen"></span>Yeni mektup</button>
+</div>
+<div id="letterFeature"></div>
+<div class="railhead" id="railHead"><h3 class="sec" style="font-size:22px">Diğer mektuplar</h3><span class="small muted">kaydır →</span></div>
+<div class="rail" id="letterRail"></div>
+</section>
+
+<!-- HEDEFLER -->
+<section id="v-goals" hidden>
+<div class="sub">birlikte başaracağız</div>
+<h2 class="sec">Hedeflerimiz</h2>
+<div class="card" style="margin-top:14px">
+<div class="row" style="justify-content:space-between"><span class="lbl" id="goalStat"></span><span class="small muted" id="goalPct"></span></div>
+<div class="prog"><i id="goalBar" style="width:0%"></i></div>
+</div>
+<form class="card" id="goalForm" style="margin-top:12px;display:grid;gap:10px">
+<input class="field" id="gTitle" placeholder="Yeni hedefimiz… (ör. birlikte Kapadokya'ya gitmek)" maxlength="120" required>
+<div class="row">
+<label class="small muted" for="gDue" style="font-weight:700">Hedef tarihi (isteğe bağlı)</label>
+<input class="field" id="gDue" type="date" style="flex:1 1 150px">
+<button class="btn" type="submit">Ekle</button>
+</div>
+</form>
+<div class="grp">Devam edenler</div>
+<div class="list" id="goalList"></div>
+<div id="goalDoneWrap"><div class="grp">Başardıklarımız</div><div class="list" id="goalDone"></div></div>
+</section>
+
+<!-- AYARLAR -->
+<section id="v-settings" hidden>
+<h2 class="sec">Ayarlar</h2>
+<div class="stack" style="margin-top:14px">
+<div class="card setgrp" id="coverCard">
+<label>Kapak fotoğrafları</label>
+<span class="small muted">Ana sayfada kayarak geçer, ardından günlere eklediğiniz son fotoğraflar gelir. Bir fotoğrafı ilk sıraya almak için üstüne dokun.</span>
+<div class="photos" id="coverGrid"></div>
+</div>
+<div class="card setgrp">
+<label for="sStart">Tanışma tarihimiz</label>
+<input class="field" id="sStart" type="date">
+<span class="small muted">Gün sayacı ve dönüm noktaları bu tarihten hesaplanır.</span>
+</div>
+<div class="card setgrp">
+<label for="sMeet">Bir sonraki buluşma</label>
+<div class="row"><input class="field" id="sMeet" type="datetime-local"><button class="btn ghost small" type="button" id="sMeetClear">Temizle</button></div>
+</div>
+<div class="card setgrp">
+<label>Bu telefondaki adın</label>
+<span class="small muted">Eklediğin her şey bu adla görünür. Değiştirmek ya da bu telefondan çıkış yapmak için aşağıya dokun; açılışta PIN tekrar sorulur.</span>
+<div><button class="btn ghost small" type="button" onclick="__bizLogout()">Adı değiştir / çıkış yap</button></div>
+</div>
+<div class="card setgrp">
+<label>Sevgilini ekle</label>
+<span class="small muted">Ona bu sayfanın linkini gönder. Açınca adını ve PIN'i girmesi yeterli; eklediğiniz her şey ikinizde de anında görünür.</span>
+<span class="small muted">Uygulama gibi açmak için: iPhone'da Safari → Paylaş → <b>Ana Ekrana Ekle</b>; Android'de Chrome → ⋮ → <b>Ana ekrana ekle</b>.</span>
+</div>
+</div>
+</section>
+<p id="notice" class="banner" hidden></p>
+</div>
+
+<div hidden aria-hidden="true"><span id="pinState"></span><div id="pinActions"></div><input id="sPin"><button type="button" id="sPinSave"></button><button type="button" id="sLockNow"></button><button type="button" id="sPinOff"></button></div>
+<nav class="tabs" aria-label="Bölümler"><div class="in">
+<button type="button" data-view="cal" aria-current="page"><span data-ic="cal"></span>Takvim</button>
+<button type="button" data-view="letters"><span data-ic="mail"></span>Mektuplar</button>
+<button type="button" data-view="goals"><span data-ic="flag"></span>Hedefler</button>
+<button type="button" data-view="settings"><span data-ic="gear"></span>Ayarlar</button>
+</div></nav>
+</div>
+
+<!-- GÜN SAYFASI -->
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+<div class="in">
+<div class="sheethead">
+<button class="iconbtn" id="sheetBack" aria-label="Geri"></button>
+<div style="flex:1"></div>
+<button class="iconbtn" id="sheetPrev" aria-label="Önceki gün"></button>
+<button class="iconbtn" id="sheetNext" aria-label="Sonraki gün"></button>
+</div>
+<h2 id="sheetTitle"></h2>
+<div class="row" style="margin-top:8px" id="sheetSub"></div>
+<div class="meta2">
+<input class="titlein" id="dTitle" placeholder="Bu günün bir adı olsun…" maxlength="80">
+<div class="moods" id="moods" aria-label="Günün modu"></div>
+<div class="row">
+<input class="field" id="dPlace" placeholder="Neredeydiniz?" maxlength="80">
+<a class="btn ghost small" id="dPlaceLink" target="_blank" rel="noopener" hidden>Haritada aç</a>
+</div>
+<div class="row" style="gap:18px">
+<label class="switch"><input type="checkbox" id="dSpecial">Özel gün</label>
+<label class="switch" id="yearlyWrap"><input type="checkbox" id="dYearly">Her yıl hatırlat</label>
+</div>
+</div>
+<div class="cols">
+<div>
+<div class="blk">
+<div class="blkhead"><h3>Fotoğraflar</h3><span class="small muted" id="upState"></span></div>
+<div class="photos" id="photoGrid"></div>
+<p class="hint" id="noUpload" hidden>Fotoğraf ve ses eklemek için bu sayfada düzenleme iznin olmalı.</p>
+</div>
+<div class="blk">
+<div class="blkhead"><h3>Ses kayıtları</h3><span class="small muted" id="audState"></span></div>
+<div class="list" id="audioList"></div>
+<div class="row" id="audioBtns">
+<button class="btn small" type="button" id="audRec"><span data-ic="mic"></span>Ses kaydet</button>
+<button class="btn ghost small" type="button" id="audPick">Dosyadan seç</button>
+</div>
+</div>
+<div class="blk">
+<div class="blkhead"><h3>Notlar</h3></div>
+<div class="list" id="noteList"></div>
+<textarea class="field" id="noteText" placeholder="Bu güne bir not düş…" rows="3"></textarea>
+<div><button class="btn" type="button" id="noteAdd">Not ekle</button></div>
+</div>
+</div>
+<aside>
+<div class="blk">
+<div class="blkhead"><h3>Şarkılar</h3></div>
+<div class="list" id="dSongs"></div>
+<input class="field" id="songUrl" type="url" inputmode="url" placeholder="Spotify linki yapıştır">
+<input class="field" id="songName" placeholder="Şarkı adı (isteğe bağlı)" maxlength="100">
+<div><button class="btn" type="button" id="songAdd">Şarkı ekle</button></div>
+<p class="hint">Spotify'da şarkıya uzun bas, <b>Paylaş → Bağlantıyı kopyala</b>.</p>
+</div>
+</aside>
+</div>
+</div>
+</div>
+
+<!-- ÖZEL GÜNLER / DÖNÜM NOKTALARI -->
+<div class="sheet narrow" id="listSheet" hidden role="dialog" aria-modal="true" aria-labelledby="listTitle">
+<div class="in">
+<div class="sheethead"><button class="iconbtn" id="listBack" aria-label="Geri"></button></div>
+<div class="sub" id="listSub"></div>
+<h2 id="listTitle"></h2>
+<div id="listBody" style="margin-top:12px"></div>
+</div>
+</div>
+
+<!-- BİLDİRİMLER -->
+<div class="sheet narrow" id="notifSheet" hidden role="dialog" aria-modal="true" aria-labelledby="notifTitle">
+<div class="in">
+<div class="sheethead"><button class="iconbtn" id="notifBack" aria-label="Geri"></button></div>
+<div class="sub">neler oldu</div>
+<h2 id="notifTitle">Bildirimler</h2>
+<div class="list" id="notifList" style="margin-top:14px"></div>
+</div>
+</div>
+
+<!-- MEKTUP YAZ -->
+<div class="sheet narrow" id="composeSheet" hidden role="dialog" aria-modal="true" aria-labelledby="composeTitle">
+<div class="in">
+<div class="sheethead"><button class="iconbtn" id="composeBack" aria-label="Vazgeç"></button></div>
+<div class="sub">kalbimden</div>
+<h2 id="composeTitle">Yeni mektup</h2>
+<form id="letterForm" style="display:grid;gap:14px;margin-top:14px">
+<input class="field" id="lTitle" placeholder="Başlık (ör. Sana ilk mektubum)" maxlength="80" required>
+<textarea class="field" id="lBody" placeholder="Sevgilim…" rows="7" required style="font-family:var(--hand);font-size:22px;line-height:1.3"></textarea>
+<div class="blk" style="margin:0">
+<div class="blkhead"><span class="lbl">Fotoğraflar</span><span class="small muted" id="cPhState"></span></div>
+<div class="photos" id="cPhotos"></div>
+</div>
+<div class="blk" style="margin:0">
+<div class="blkhead"><span class="lbl">Ses kayıtları</span><span class="small muted" id="cAuState"></span></div>
+<div class="list" id="cAudios"></div>
+<div class="row"><button class="btn small" type="button" id="cAudRec"><span data-ic="mic"></span>Ses kaydet</button><button class="btn ghost small" type="button" id="cAudPick">Dosyadan seç</button></div>
+</div>
+<div class="blk" style="margin:0">
+<span class="lbl">Bu mektubun şarkısı</span>
+<input class="field" id="lSong" type="url" inputmode="url" placeholder="Spotify linki (isteğe bağlı)">
+<input class="field" id="lSongName" placeholder="Şarkı adı" maxlength="100">
+</div>
+<div class="blk" style="margin:0">
+<span class="lbl">Ne zaman okunsun?</span>
+<div class="chips" id="whenChips">
+<button type="button" data-when="now" aria-pressed="true">Hemen</button>
+<button type="button" data-when="anniv" aria-pressed="false">Yıldönümümüzde</button>
+<button type="button" data-when="pick" aria-pressed="false">Tarih seç</button>
+</div>
+<input class="field" id="lOpen" type="date" hidden>
+<p class="hint" id="whenHint"></p>
+</div>
+<button class="btn" type="submit" id="lSubmit">Mektubu gönder</button>
+</form>
+</div>
+</div>
+
+<input type="file" id="pickImg" accept="image/*" multiple hidden>
+<input type="file" id="pickRec" accept="audio/*" capture hidden>
+<input type="file" id="pickAud" accept="audio/*,.m4a,.mp3,.aac,.wav,.ogg,.opus,.webm" hidden>
+
+<div class="lightbox" id="lightbox" hidden>
+<div class="bar"><button class="iconbtn" id="lbClose" aria-label="Kapat"></button><button class="iconbtn" id="lbDel" aria-label="Fotoğrafı sil"></button></div>
+<img id="lbImg" alt="">
+<div class="cap" id="lbCap"></div>
+</div>
+
+<div class="modal" id="modal" hidden>
+<div class="card"><p id="modalText" style="margin:0;font-weight:700"></p>
+<div class="row" style="justify-content:flex-end"><button class="btn ghost small" id="modalNo" type="button">Vazgeç</button><button class="btn small" id="modalYes" type="button">Sil</button></div>
+</div>
+</div>
+<div class="modal" id="coverMenu" hidden>
+<div class="card">
+<div><div class="sub">kapak</div><b style="font-family:var(--display);font-size:22px;font-weight:600">Kapak fotoğrafı</b></div>
+<div class="menu">
+<button type="button" id="cmNew"><span data-ic="camera"></span>Yeni fotoğraf seç</button>
+<button type="button" id="cmEdit"><span data-ic="image"></span>Kapakları düzenle</button>
+<button type="button" class="plain" id="cmClose">Vazgeç</button>
+</div>
+</div>
+</div>
+<div class="story" id="story" hidden role="dialog" aria-modal="true" aria-label="Hikâye">
+<div class="sbars" id="sbars"></div>
+<div class="shead"><span class="av" id="sAv"></span><div><b id="sName"></b><small id="sWhen"></small></div><button class="iconbtn" id="sClose" aria-label="Kapat"></button></div>
+<div class="sstage" id="sstage"></div>
+</div>
+<div class="remind" id="remind" hidden role="status"></div>
+<button class="ping" id="ping" type="button" hidden aria-live="polite"></button>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){var P=[Element.prototype,DocumentFragment.prototype,Document.prototype];P.forEach(function(p){if(!p.replaceChildren)p.replaceChildren=function(){while(this.lastChild)this.removeChild(this.lastChild);this.append.apply(this,arguments);};});
+if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.from(it).forEach(function(kv){o[kv[0]]=kv[1];});return o;};
+if(!Array.prototype.flat)Array.prototype.flat=function(d){d=d===undefined?1:d;return d<1?this.slice():this.reduce(function(a,v){return a.concat(Array.isArray(v)?v.flat(d-1):v);},[]);};
+if(!window.queueMicrotask)window.queueMicrotask=function(f){Promise.resolve().then(f);};})();
+</script>
+<script>(function() {
+  function box(msg) {
+    var b = document.getElementById("diag");
+    if (!b) {
+      b = document.createElement("div");
+      b.id = "diag";
+      b.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:999;background:#3B1E2C;color:#fff;border-radius:16px;padding:12px 14px;font:600 13px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)";
+      (document.body || document.documentElement).appendChild(b);
+    }
+    b.innerHTML = "";
+    var t = document.createElement("div");
+    t.textContent = msg;
+    b.appendChild(t);
+    var r = document.createElement("button");
+    r.textContent = "Yenile";
+    r.style.cssText = "margin-top:8px;border:0;border-radius:999px;padding:8px 16px;background:#E0447A;color:#fff;font-weight:800";
+    r.onclick = function() {
+      try {
+        navigator.serviceWorker && navigator.serviceWorker.getRegistrations().then(function(rs) {
+          rs.forEach(function(x) {
+            x.unregister();
+          });
+        });
+      } catch (e) {
+      }
+      setTimeout(function() {
+        location.replace(location.pathname + "?r=" + Date.now());
+      }, 300);
+    };
+    b.appendChild(r);
+  }
+  window.__diag = box;
+  window.addEventListener("error", function(e) {
+    if (e && e.message && !/getComputedStyle|ResizeObserver/.test(e.message)) box("Bir hata oldu: " + e.message + " (bu ekran\u0131n foto\u011Fraf\u0131n\u0131 Claude'a g\xF6nder)");
+  });
+  window.addEventListener("unhandledrejection", function(e) {
+    var m = e && e.reason && (e.reason.message || e.reason.code || String(e.reason));
+    box("Bir hata oldu: " + m + " (bu ekran\u0131n foto\u011Fraf\u0131n\u0131 Claude'a g\xF6nder)");
+  });
+  setTimeout(function() {
+    var a = document.getElementById("app");
+    if (a && a.hidden && !document.querySelector(".gate") && document.getElementById("lock").hidden) box(typeof supabase === "undefined" ? "Ba\u011Flant\u0131 k\xFCt\xFCphanesi y\xFCklenemedi. \u0130nternetini kontrol edip yenile." : "Y\xFCklenemedi, internetini kontrol edip yenile.");
+  }, 15e3);
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>(() => {
+  const SB_URL = "https://kozrpvhwciqlznewzsjt.supabase.co", SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtvenJwdmh3Y2lxbHpuZXd6c2p0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MDg2MDUsImV4cCI6MjExMTI4NDYwNX0.iMr440-MsfMv7r7xveUnqfCM8RqsYE7XXFPODj-8Bdg";
+  const COVER0 = "00000000000000000000000000c0be55";
+  window.B = (id) => id === COVER0 ? "cover.jpg" : "".concat(SB_URL, "/storage/v1/object/public/media/").concat(encodeURIComponent(id));
+  const LSg = (k) => {
+    try {
+      return localStorage.getItem(k);
+    } catch (e) {
+      return null;
+    }
+  };
+  const LSs = (k, v) => {
+    try {
+      localStorage.setItem(k, v);
+    } catch (e) {
+    }
+  };
+  async function sha(p) {
+    const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("bizim-takvim:" + p));
+    return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  const hex32 = () => {
+    const a = new Uint8Array(16);
+    crypto.getRandomValues(a);
+    return [...a].map((b) => b.toString(16).padStart(2, "0")).join("");
+  };
+  let sb = null, key = null, me = null, chan = null;
+  const mk = (k) => {
+    if (typeof supabase === "undefined") throw new Error("Ba\u011Flant\u0131 k\xFCt\xFCphanesi y\xFCklenemedi");
+    return supabase.createClient(SB_URL, SB_KEY, { global: { headers: { "x-biz-key": k } }, auth: { persistSession: false, autoRefreshToken: false } });
+  };
+  async function check(k) {
+    const c = mk(k);
+    const { data, error } = await c.rpc("biz_check");
+    if (error) throw error;
+    return data === true ? c : null;
+  }
+  const ready = new Promise((resolve) => {
+    const start = async () => {
+      const saved = LSg("biz-key"), name = LSg("biz-me");
+      if (saved && name) {
+        try {
+          const c = await check(saved);
+          if (c) {
+            sb = c;
+            key = saved;
+            me = name;
+            return resolve();
+          }
+        } catch (e) {
+        }
+      }
+      gateUI(name, resolve);
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+    else start();
+  });
+  function gateUI(name, resolve) {
+    const wrap = document.createElement("div");
+    wrap.className = "screen gate";
+    const f = document.createElement("form");
+    f.className = "lockbox";
+    f.innerHTML = '<div class="mark">biz<i>.</i></div><p class="sub" style="margin:0">bizim k\xFC\xE7\xFCk d\xFCnyam\u0131z</p><input class="field" name="who" placeholder="Ad\u0131n (\xF6r. Kadir)" maxlength="30" autocomplete="nickname" style="text-align:center;font-weight:800"><input class="pin" name="pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" aria-label="PIN kodu" autocomplete="off"><button class="btn" type="submit" style="width:100%">A\xE7</button><p class="small" data-err style="color:var(--danger);margin:0" hidden></p>';
+    wrap.append(f);
+    document.body.append(wrap);
+    const who = f.elements.who, err = f.querySelector("[data-err]");
+    if (name) who.value = name;
+    const fail = (t) => {
+      err.textContent = t;
+      err.hidden = false;
+      f.classList.remove("shake");
+      void f.offsetWidth;
+      f.classList.add("shake");
+    };
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const n = who.value.trim();
+      if (!n) return who.focus();
+      err.hidden = true;
+      const k = await sha(f.elements.pin.value.trim());
+      try {
+        const c = await check(k);
+        if (!c) return fail("PIN yanl\u0131\u015F, tekrar dene.");
+        sb = c;
+        key = k;
+        me = n;
+        LSs("biz-key", k);
+        LSs("biz-me", n);
+        wrap.remove();
+        resolve();
+      } catch (x) {
+        fail("Ba\u011Flant\u0131 kurulamad\u0131, internetini kontrol et.");
+      }
+    };
+    setTimeout(() => (name ? f.elements.pin : who).focus(), 60);
+  }
+  const COLS = ["settings", "days", "entries", "letters", "goals"];
+  const cache = {}, loaded = {}, colL = {}, docL = {};
+  COLS.forEach((c) => {
+    cache[c] = /* @__PURE__ */ new Map();
+    colL[c] = [];
+  });
+  const clean = (c, d) => {
+    if (c === "settings" && d) {
+      const x = { ...d };
+      delete x.pinHash;
+      return x;
+    }
+    return d;
+  };
+  const snap = (c, id, d) => ({ id, exists: d !== void 0, data: () => clean(c, d), metadata: { fromCache: !loaded[c], hasPendingWrites: false } });
+  function emitCol(c, l) {
+    let docs = [...cache[c].entries()].map(([id, d]) => snap(c, id, d));
+    if (l.order) docs.sort((a, b) => {
+      var _a, _b;
+      return ((_a = (a.data() || {})[l.order]) != null ? _a : Infinity) - ((_b = (b.data() || {})[l.order]) != null ? _b : Infinity);
+    });
+    l.cb({ docs, size: docs.length, empty: !docs.length, metadata: { fromCache: !loaded[c], hasPendingWrites: false }, docChanges: () => [] });
+  }
+  function emit(c) {
+    colL[c].forEach((l) => emitCol(c, l));
+    for (const [p, ls] of Object.entries(docL)) {
+      const [cc, id] = p.split("/");
+      if (cc === c) ls.forEach((cb) => cb(snap(c, id, cache[c].get(id))));
+    }
+  }
+  const sig = {};
+  async function fetchCol(c) {
+    const { data, error } = await sb.from("biz").select("id,data").eq("col", c).limit(5e3);
+    if (error) throw error;
+    const s = JSON.stringify(data);
+    if (loaded[c] && sig[c] === s) return;
+    sig[c] = s;
+    cache[c] = new Map(data.map((r) => [r.id, r.data]));
+    loaded[c] = true;
+    emit(c);
+  }
+  const refetchAll = () => COLS.forEach((c) => fetchCol(c).catch(() => {
+  }));
+  function ping(c) {
+    try {
+      chan && chan.send({ type: "broadcast", event: "chg", payload: { col: c } });
+    } catch (e) {
+    }
+  }
+  const E = (e) => ({ code: "unavailable", message: e && e.message || "hata" });
+  async function put(c, id, d) {
+    cache[c].set(id, d);
+    sig[c] = null;
+    emit(c);
+    const { error } = await sb.from("biz").upsert({ col: c, id, data: d, at: Date.now() });
+    if (error) {
+      fetchCol(c).catch(() => {
+      });
+      throw E(error);
+    }
+    ping(c);
+  }
+  async function rm(c, id) {
+    cache[c].delete(id);
+    sig[c] = null;
+    emit(c);
+    const { error } = await sb.from("biz").delete().match({ col: c, id });
+    if (error) {
+      fetchCol(c).catch(() => {
+      });
+      throw E(error);
+    }
+    ping(c);
+  }
+  function docRef(path) {
+    const [c, id] = path.split("/");
+    return {
+      id,
+      path,
+      get: async () => snap(c, id, cache[c].get(id)),
+      set: (d) => put(c, id, JSON.parse(JSON.stringify(d))),
+      update: async (p) => {
+        const o = cache[c].get(id);
+        if (o === void 0) throw { code: "invalid_argument", message: "yok" };
+        return put(c, id, JSON.parse(JSON.stringify({ ...o, ...p })));
+      },
+      delete: () => rm(c, id),
+      onSnapshot(cb) {
+        (docL[path] = docL[path] || []).push(cb);
+        if (loaded[c]) cb(snap(c, id, cache[c].get(id)));
+        return () => {
+          docL[path] = docL[path].filter((x) => x !== cb);
+        };
+      }
+    };
+  }
+  function sub(c, cb, order) {
+    const l = { cb, order };
+    colL[c].push(l);
+    if (loaded[c]) emitCol(c, l);
+    return () => {
+      colL[c] = colL[c].filter((x) => x !== l);
+    };
+  }
+  function colRef(c) {
+    return {
+      path: c,
+      orderBy: (f) => ({ onSnapshot: (cb) => sub(c, cb, f) }),
+      onSnapshot: (cb) => sub(c, cb, null),
+      doc: (id) => docRef(c + "/" + (id || hex32())),
+      add: async (d) => {
+        const id = hex32();
+        await put(c, id, JSON.parse(JSON.stringify(d)));
+        return docRef(c + "/" + id);
+      }
+    };
+  }
+  const db = { doc: docRef, collection: colRef };
+  const assets = {
+    async upload(blob, opt = {}) {
+      const id = hex32();
+      const { error } = await sb.storage.from("media").upload(id, blob, { contentType: opt.type || blob.type || "application/octet-stream", cacheControl: "31536000", upsert: false });
+      if (error) throw { code: /size|large|exceed/i.test(error.message || "") ? "too_large" : "upstream_error", message: error.message };
+      return { id, url: B(id), sizeBytes: blob.size, contentType: opt.type };
+    },
+    async delete(id) {
+      if (id === COVER0) return { deleted: false };
+      const { error } = await sb.storage.from("media").remove([id]);
+      return { deleted: !error };
+    },
+    async list() {
+      return { assets: [], usage: { files: 0, bytes: 0, maxFiles: 0, maxBytes: 0 } };
+    }
+  };
+  const user = {
+    id: async () => me,
+    isOwner: async () => true,
+    canEdit: async () => true,
+    can: async () => true,
+    me: async () => ({ id: me, name: me, avatarUrl: "", color: "", email: null, isOwner: true, canEdit: true }),
+    profiles: async (ids) => Object.fromEntries([].concat(ids).map((i) => [i, { id: i, name: i, avatarUrl: "", color: "", email: null, isMe: i === me, guest: false, roles: null }]))
+  };
+  let started = false;
+  async function boot() {
+    if (started) return;
+    started = true;
+    refetchAll();
+    chan = sb.channel("biz-" + key.slice(0, 24), { config: { broadcast: { self: false } } }).on("broadcast", { event: "chg" }, ({ payload }) => {
+      if (payload && COLS.includes(payload.col)) fetchCol(payload.col).catch(() => {
+      });
+    }).subscribe();
+    setInterval(() => {
+      if (!document.hidden) refetchAll();
+    }, 2e4);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) refetchAll();
+    });
+  }
+  window.claude = { use: async (n) => {
+    await ready;
+    await boot();
+    return { db, assets, user }[n] || null;
+  } };
+  window.__bizMe = () => me;
+  window.__bizLogout = () => {
+    try {
+      localStorage.removeItem("biz-key");
+    } catch (e) {
+    }
+    location.reload();
+  };
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {
+  }));
+})();
+</script>
+<script>(() => {
+  const $ = (s) => document.querySelector(s);
+  const TRM = ["Ocak", "\u015Eubat", "Mart", "Nisan", "May\u0131s", "Haziran", "Temmuz", "A\u011Fustos", "Eyl\xFCl", "Ekim", "Kas\u0131m", "Aral\u0131k"];
+  const TRMS = ["OCA", "\u015EUB", "MAR", "N\u0130S", "MAY", "HAZ", "TEM", "A\u011EU", "EYL", "EK\u0130", "KAS", "ARA"];
+  const TRW = ["Pazar", "Pazartesi", "Sal\u0131", "\xC7ar\u015Famba", "Per\u015Fembe", "Cuma", "Cumartesi"];
+  const WD = ["Pzt", "Sal", "\xC7ar", "Per", "Cum", "Cmt", "Paz"];
+  const MOODS = ["\u{1F970}", "\u{1F60A}", "\u{1F602}", "\u{1F60C}", "\u{1F979}", "\u{1F525}", "\u{1F634}", "\u{1F622}"];
+  const ICONS = {
+    left: '<path d="M15 18l-6-6 6-6"/>',
+    right: '<path d="M9 18l6-6-6-6"/>',
+    back: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+    heart: '<path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4h2C13.8 6.1 15.2 5 17.2 5c3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    x: '<path d="M18 6L6 18M6 6l12 12"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>',
+    image: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20 16l-4.5-4.5L6 20"/>',
+    camera: '<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.3-2h5l1.3 2h1.7A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+    pen: '<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/>',
+    star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+    music: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'
+  };
+  const ic = (n, cls = "ic") => {
+    const s = document.createElement("span");
+    s.innerHTML = '<svg class="'.concat(cls, '" viewBox="0 0 24 24" aria-hidden="true">').concat(ICONS[n], "</svg>");
+    return s.firstChild;
+  };
+  function el(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === "class") e.className = v;
+      else if (k === "text") e.textContent = v;
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat()) {
+      if (c == null || c === false) continue;
+      e.append(c.nodeType ? c : document.createTextNode(String(c)));
+    }
+    return e;
+  }
+  const MEMO = /* @__PURE__ */ new WeakMap();
+  function paint(node, key, build) {
+    if (MEMO.get(node) === key) return;
+    MEMO.set(node, key);
+    node.replaceChildren(...[].concat(build()).filter(Boolean));
+  }
+  const pad = (n) => String(n).padStart(2, "0");
+  const keyOf = (d) => "".concat(d.getFullYear(), "-").concat(pad(d.getMonth() + 1), "-").concat(pad(d.getDate()));
+  const parse = (k) => {
+    const [y, m, d] = k.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  };
+  const utc = (k) => {
+    const [y, m, d] = k.split("-").map(Number);
+    return Date.UTC(y, m - 1, d);
+  };
+  const diffDays = (a, b) => Math.round((utc(b) - utc(a)) / 864e5);
+  const todayKey = () => keyOf(/* @__PURE__ */ new Date());
+  const addDays = (k, n) => {
+    const d = parse(k);
+    d.setDate(d.getDate() + n);
+    return keyOf(d);
+  };
+  const addMonths = (k, n) => {
+    const [y, m, d] = k.split("-").map(Number);
+    const t = new Date(y, m - 1 + n, 1);
+    const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+    t.setDate(Math.min(d, last));
+    return keyOf(t);
+  };
+  const fmtLong = (k) => {
+    const d = parse(k);
+    return "".concat(d.getDate(), " ").concat(TRM[d.getMonth()], " ").concat(d.getFullYear(), ", ").concat(TRW[d.getDay()]);
+  };
+  const fmtShort = (k) => {
+    const d = parse(k);
+    return "".concat(d.getDate(), " ").concat(TRM[d.getMonth()], " ").concat(d.getFullYear());
+  };
+  const fmtDM = (k) => {
+    const d = parse(k);
+    return "".concat(d.getDate(), " ").concat(TRM[d.getMonth()]);
+  };
+  const rel = (n) => n === 0 ? "bug\xFCn" : n === 1 ? "yar\u0131n" : n === -1 ? "d\xFCn" : n > 0 ? "".concat(n, " g\xFCn kald\u0131") : "".concat(-n, " g\xFCn \xF6nce");
+  const isKey = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k || "");
+  function nextOcc(k, from) {
+    if (k >= from) return k;
+    const y = +from.slice(0, 4);
+    let c = "".concat(y).concat(k.slice(4));
+    if (c < from) c = "".concat(y + 1).concat(k.slice(4));
+    return isNaN(parse(c)) ? k : keyOf(parse(c));
+  }
+  function parseLocalDT(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(s || "");
+    return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : null;
+  }
+  const S = {
+    settings: {},
+    days: {},
+    entries: [],
+    letters: [],
+    goals: [],
+    people: {},
+    pv: 0,
+    me: null,
+    db: null,
+    assets: null,
+    user: null,
+    view: "cal",
+    month: /* @__PURE__ */ new Date(),
+    open: null,
+    list: null,
+    letterSel: null,
+    ready: false,
+    unlocked: null
+  };
+  S.month.setDate(1);
+  const LS = { get(k) {
+    try {
+      return localStorage.getItem(k);
+    } catch (e) {
+      return null;
+    }
+  }, set(k, v) {
+    try {
+      localStorage.setItem(k, v);
+    } catch (e) {
+    }
+  }, del(k) {
+    try {
+      localStorage.removeItem(k);
+    } catch (e) {
+    }
+  } };
+  S.unlocked = LS.get("biz-unlock");
+  const startKey = () => isKey(S.settings.startDate) ? S.settings.startDate : null;
+  function milestones(start) {
+    const m = {};
+    if (!start) return m;
+    const add = (k, l) => {
+      (m[k] = m[k] || []).push(l);
+    };
+    add(addDays(start, 7), "1. haftam\u0131z");
+    for (let i = 1; i < 12; i++) add(addMonths(start, i), "".concat(i, ". ay\u0131m\u0131z"));
+    for (let y = 1; y <= 30; y++) add(addMonths(start, 12 * y), "".concat(y, ". y\u0131l\u0131m\u0131z"));
+    for (const n of [100, 200, 300, 500, 1e3, 1500, 2e3, 2500, 3e3, 4e3, 5e3, 1e4]) add(addDays(start, n - 1), "".concat(n, ". g\xFCn\xFCm\xFCz"));
+    return m;
+  }
+  let toastT;
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.hidden = true, 2800);
+  }
+  function errMsg(e) {
+    const c = e && e.code;
+    if (c === "invalid_argument" || c === "not_granted") return "Kaydetme iznin yok. Payla\u015F\u0131m men\xFCs\xFCnden d\xFCzenleme izni gerekiyor.";
+    if (c === "quota_exceeded" || c === "quota_or_state") return "Depolama alan\u0131 doldu.";
+    if (c === "too_large") return "Dosya \xE7ok b\xFCy\xFCk (en fazla 20 MB).";
+    if (c === "too_long") return "Ses kayd\u0131 en fazla 5 dakika olabilir.";
+    if (c === "unsupported_type" || c === "audio_format") return "Bu ses dosyas\u0131 a\xE7\u0131lamad\u0131. m4a veya mp3 dene.";
+    if (c === "rate_limited" || c === "resource_exhausted") return "Biraz yava\u015F, birka\xE7 saniye sonra tekrar dene.";
+    return "Kaydedilemedi, tekrar dene.";
+  }
+  function ask(text, yes = "Sil") {
+    return new Promise((res) => {
+      $("#modalText").textContent = text;
+      $("#modalYes").textContent = yes;
+      $("#modal").hidden = false;
+      const done = (v) => {
+        $("#modal").hidden = true;
+        $("#modalYes").onclick = $("#modalNo").onclick = null;
+        res(v);
+      };
+      $("#modalYes").onclick = () => done(true);
+      $("#modalNo").onclick = () => done(false);
+    });
+  }
+  function who(id) {
+    if (!id) return { name: "", img: null };
+    const p = S.people[id];
+    if (id === S.me) return { name: "Sen", img: (p == null ? void 0 : p.avatarUrl) || null };
+    return { name: p && p.name || "Sevgilin", img: (p == null ? void 0 : p.avatarUrl) || null };
+  }
+  function byLine(id, at, extra) {
+    const w = who(id);
+    return el("div", { class: "by" }, w.img ? el("img", { src: w.img, alt: "" }) : null, w.name || "", at ? " \xB7 ".concat(new Date(at).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })) : "", extra || null);
+  }
+  let peopleBusy = false;
+  function ensurePeople() {
+    if (!S.user || peopleBusy) return;
+    const ids = /* @__PURE__ */ new Set();
+    for (const a of [S.entries, S.letters, S.goals]) for (const x of a) if (x.by) ids.add(x.by);
+    if (S.me) ids.add(S.me);
+    const miss = [...ids].filter((i) => !S.people[i]);
+    if (!miss.length) return;
+    peopleBusy = true;
+    S.user.profiles([...ids]).then((p) => {
+      S.people = { ...S.people, ...p };
+      S.pv++;
+      peopleBusy = false;
+      schedule();
+    }).catch(() => {
+      peopleBusy = false;
+    });
+  }
+  const q = {};
+  function queued(path, fn) {
+    q[path] = (q[path] || Promise.resolve()).then(fn).catch((e) => toast(errMsg(e)));
+    return q[path];
+  }
+  function saveSettings(patch) {
+    if (!S.db) return toast("Veriler \u015Fu an kullan\u0131lam\u0131yor.");
+    return queued("settings/main", () => {
+      const next = { ...S.settings, ...patch };
+      for (const k in next) if (next[k] == null) delete next[k];
+      return S.db.doc("settings/main").set(next);
+    });
+  }
+  function saveDay(k, patch) {
+    if (!S.db) return toast("Veriler \u015Fu an kullan\u0131lam\u0131yor.");
+    return queued("days/" + k, () => {
+      const next = { ...S.days[k] || {}, ...patch };
+      for (const x in next) if (next[x] == null || next[x] === "" || next[x] === false) delete next[x];
+      return Object.keys(next).length ? S.db.doc("days/" + k).set(next) : S.db.doc("days/" + k).delete();
+    });
+  }
+  async function addTo(col, data) {
+    if (!S.db) {
+      toast("Veriler \u015Fu an kullan\u0131lam\u0131yor.");
+      return false;
+    }
+    try {
+      await S.db.collection(col).add({ ...data, by: S.me || null, at: Date.now() });
+      return true;
+    } catch (e) {
+      toast(errMsg(e));
+      return false;
+    }
+  }
+  async function del(col, id) {
+    try {
+      await S.db.doc(col + "/" + id).delete();
+    } catch (e) {
+      toast(errMsg(e));
+    }
+  }
+  function pick(kind, cb) {
+    const inp = $({ img: "#pickImg", rec: "#pickRec", aud: "#pickAud" }[kind]);
+    inp.onchange = (e) => {
+      const f = [...e.target.files];
+      e.target.value = "";
+      if (f.length) cb(f);
+    };
+    inp.click();
+  }
+  async function shrink(file) {
+    if (file.size < 15e5 && /image\/(jpeg|png|webp|gif)/.test(file.type)) return file;
+    try {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      await new Promise((r, j) => {
+        img.onload = r;
+        img.onerror = j;
+        img.src = url;
+      });
+      const sc = Math.min(1, 2200 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * sc);
+      c.height = Math.round(img.naturalHeight * sc);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      return await new Promise((r) => c.toBlob(r, "image/jpeg", 0.88)) || file;
+    } catch (e) {
+      return file;
+    }
+  }
+  async function uploadImage(file) {
+    if (!S.assets) throw { code: "not_granted" };
+    const blob = await shrink(file);
+    const type = /^image\/(png|jpeg|gif|webp)$/.test(blob.type) ? blob.type : "image/jpeg";
+    return (await S.assets.upload(blob, { type })).id;
+  }
+  async function transcode(file) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !window.MediaRecorder) throw { code: "audio_format" };
+    const mime = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m));
+    if (!mime) throw { code: "audio_format" };
+    const ac = new AC();
+    try {
+      const buf = await new Promise((res, rej) => {
+        file.arrayBuffer().then((ab) => {
+          const p = ac.decodeAudioData(ab, res, rej);
+          if (p && p.then) p.then(res, rej);
+        }, rej);
+      }).catch(() => {
+        throw { code: "audio_format" };
+      });
+      if (buf.duration > 300) throw { code: "too_long" };
+      await ac.resume().catch(() => {
+      });
+      const dest = ac.createMediaStreamDestination(), src = ac.createBufferSource();
+      src.buffer = buf;
+      src.connect(dest);
+      const rec = new MediaRecorder(dest.stream, { mimeType: mime });
+      const chunks = [];
+      rec.ondataavailable = (e) => {
+        if (e.data && e.data.size) chunks.push(e.data);
+      };
+      const stopped = new Promise((r) => rec.onstop = r);
+      rec.start();
+      src.onended = () => rec.state !== "inactive" && rec.stop();
+      src.start();
+      const guard = setTimeout(() => {
+        if (rec.state !== "inactive") rec.stop();
+      }, buf.duration * 1e3 + 6e3);
+      await stopped;
+      clearTimeout(guard);
+      const isMp4 = mime.startsWith("audio/mp4");
+      const type = isMp4 ? "video/mp4" : "video/webm";
+      const blob = new Blob(chunks, { type });
+      if (!blob.size) throw { code: "audio_format" };
+      return { blob, type };
+    } finally {
+      ac.close().catch(() => {
+      });
+    }
+  }
+  async function uploadAudio(file, onStatus) {
+    if (!S.assets) throw { code: "not_granted" };
+    if (file.size > 2e7) throw { code: "too_large" };
+    const ext = (file.name.split(".").pop() || "").toLowerCase(), t = file.type || "";
+    let blob = file, type = null;
+    if (/mp4|m4a|3gpp/.test(t) || ["m4a", "mp4", "3gp", "m4b"].includes(ext)) type = "video/mp4";
+    else if (/webm/.test(t) || ext === "webm") type = "video/webm";
+    else {
+      onStatus && onStatus("Ses haz\u0131rlan\u0131yor\u2026");
+      ({ blob, type } = await transcode(file));
+    }
+    onStatus && onStatus("Y\xFCkleniyor\u2026");
+    return (await S.assets.upload(blob, { type })).id;
+  }
+  function audioRow(id, onDel, by) {
+    return el(
+      "div",
+      { class: "audio" },
+      el("span", { class: "aic" }, ic("mic")),
+      el("audio", { controls: true, preload: "metadata", src: B(id) }),
+      onDel ? el("button", { class: "iconbtn", type: "button", "aria-label": "Ses kayd\u0131n\u0131 sil", onclick: onDel }, ic("x")) : null
+    );
+  }
+  let D = { byDate: {}, ms: {}, yearly: [] };
+  function derive() {
+    const by = {};
+    for (const e of S.entries) {
+      if (!isKey(e.date)) continue;
+      const b = by[e.date] = by[e.date] || { photos: [], notes: [], songs: [], audios: [] };
+      (e.kind === "photo" ? b.photos : e.kind === "song" ? b.songs : e.kind === "audio" ? b.audios : b.notes).push(e);
+    }
+    D.byDate = by;
+    D.ms = milestones(startKey());
+    D.yearly = Object.entries(S.days).filter(([k, d]) => d.special && d.yearly && isKey(k)).map(([k]) => k);
+  }
+  const emptyB = { photos: [], notes: [], songs: [], audios: [] };
+  const hasMemory = (k) => {
+    const b = D.byDate[k];
+    const d = S.days[k];
+    return !!(b && (b.photos.length || b.notes.length || b.songs.length || b.audios.length) || d && (d.title || d.place));
+  };
+  function specialOf(k) {
+    var _a, _b, _c;
+    const st = startKey();
+    if (k === st) return { key: k, title: ((_a = S.days[k]) == null ? void 0 : _a.title) || "Tan\u0131\u015Ft\u0131\u011F\u0131m\u0131z g\xFCn" };
+    if ((_b = S.days[k]) == null ? void 0 : _b.special) return { key: k, title: S.days[k].title };
+    const y = D.yearly.find((o) => o.slice(5) === k.slice(5) && k > o);
+    return y ? { key: y, title: (_c = S.days[y]) == null ? void 0 : _c.title, recur: true } : null;
+  }
+  let raf = 0;
+  function schedule() {
+    if (!raf) raf = requestAnimationFrame(() => {
+      raf = 0;
+      renderAll();
+    });
+  }
+  function renderAll() {
+    derive();
+    ensurePeople();
+    renderHero();
+    renderCover();
+    renderStories();
+    renderActivity();
+    if (S.loadedAll && !reminded) setTimeout(maybeRemind, 1200);
+    renderCountdown();
+    renderShortcuts();
+    renderCal();
+    renderLetters();
+    renderGoals();
+    renderSettings();
+    if (S.open) renderSheet();
+    if (S.list) renderList();
+  }
+  function renderHero() {
+    const st = startKey(), t = todayKey();
+    if (!st) {
+      $("#dayNum").textContent = "\u2013";
+      $("#since").textContent = "Ayarlar\u2019dan tan\u0131\u015Fma tarihinizi ekleyin.";
+      $("#todayMs").replaceChildren();
+      return;
+    }
+    const diff = diffDays(st, t);
+    if (diff < 0) {
+      $("#dayNum").textContent = -diff;
+      $("#dayWord").textContent = "g\xFCn kald\u0131";
+      $("#since").textContent = "".concat(fmtShort(st), " tarihine");
+    } else {
+      $("#dayNum").textContent = diff + 1;
+      $("#dayWord").textContent = "g\xFCn\xFCm\xFCz";
+      $("#since").textContent = "".concat(fmtShort(st), "\u2019den beri birlikteyiz");
+    }
+    const tl = D.ms[t];
+    paint($("#todayMs"), tl ? tl.join() : "", () => tl ? el("div", { class: "pill", style: "margin-top:8px" }, "\u2665 ", "Bug\xFCn ".concat(tl.join(" \xB7 "))) : null);
+    const [y, mm, dd] = t.split("-");
+    const hits = [];
+    for (let yy = +y - 1; yy >= +y - 30; yy--) {
+      const k = "".concat(yy, "-").concat(mm, "-").concat(dd);
+      if (hasMemory(k)) hits.push(k);
+    }
+    paint($("#otd"), hits.join() + S.pv, () => hits.slice(0, 3).map((k) => {
+      var _a;
+      const b = D.byDate[k] || emptyB, d = S.days[k] || {}, yrs = +y - +k.slice(0, 4);
+      return el(
+        "button",
+        { class: "otd", type: "button", onclick: () => openDay(k), style: "margin-bottom:8px" },
+        b.photos[0] ? el("img", { src: B(b.photos[0].assetId), alt: "", loading: "lazy" }) : null,
+        el(
+          "div",
+          { style: "min-width:0" },
+          el("div", { class: "sub", style: "font-size:20px", text: yrs === 1 ? "ge\xE7en y\u0131l bug\xFCn" : "".concat(yrs, " y\u0131l \xF6nce bug\xFCn") }),
+          el("div", { style: "font-weight:800;overflow-wrap:anywhere", text: d.title || (((_a = b.notes[0]) == null ? void 0 : _a.text) || "").slice(0, 80) || fmtShort(k) })
+        )
+      );
+    }));
+  }
+  const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const DUR = 6e3;
+  const SL = { key: null, i: 0, t: null, list: [] };
+  const coverIds = () => (Array.isArray(S.settings.covers) ? S.settings.covers : []).filter((x) => typeof x === "string" && /^[0-9a-f]{32}$/.test(x));
+  function coverSlides() {
+    const covers = coverIds(), seen = new Set(covers);
+    const mem = S.entries.filter((e) => e.kind === "photo" && e.assetId && !seen.has(e.assetId)).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 8);
+    return [...covers.map((id) => ({ id })), ...mem.map((e) => ({ id: e.assetId, date: e.date }))];
+  }
+  function renderCover() {
+    var _a;
+    const list = coverSlides(), key = list.map((s) => s.id + (s.date || "")).join(",");
+    $("#hero").classList.toggle("has-cover", list.length > 0);
+    if (key === SL.key) return;
+    const keepId = (_a = SL.list[SL.i]) == null ? void 0 : _a.id;
+    SL.key = key;
+    SL.list = list;
+    const idx = list.findIndex((s) => s.id === keepId);
+    SL.i = idx >= 0 ? idx : 0;
+    if (!list.length) {
+      $("#track").replaceChildren(el("div", { class: "coverempty" }, el("div", null, ic("camera"), "Bir kapak foto\u011Fraf\u0131 se\xE7")));
+      $("#dots").replaceChildren();
+      $("#cover").style.aspectRatio = "16/9";
+      return;
+    }
+    $("#cover").style.aspectRatio = "";
+    $("#track").replaceChildren(...list.map((s) => el(
+      "div",
+      { class: "slide" },
+      el("img", { class: "bgi", src: B(s.id), alt: "", draggable: "false" }),
+      el("img", { class: "fg", src: B(s.id), alt: "", draggable: "false", onerror: (e) => e.target.style.visibility = "hidden" }),
+      s.date && isKey(s.date) ? el("button", { class: "slidecap", type: "button", "data-day": s.date, text: fmtShort(s.date) }) : null
+    )));
+    $("#cover").classList.toggle("solo", list.length === 1);
+    const dots = $("#dots");
+    dots.style.setProperty("--dur", DUR + "ms");
+    dots.replaceChildren(...list.length > 1 ? list.map((_, j) => el("button", { type: "button", "aria-label": "".concat(j + 1, ". foto\u011Fraf"), "data-dot": j })) : []);
+    goSlide(SL.i, true);
+  }
+  function goSlide(i, instant) {
+    const n = SL.list.length;
+    if (!n) return;
+    SL.i = (i % n + n) % n;
+    const tr = $("#track");
+    if (instant) tr.style.transition = "none";
+    tr.style.transform = "translate3d(".concat(-SL.i * 100, "%,0,0)");
+    if (instant) {
+      void tr.offsetWidth;
+      tr.style.transition = "";
+    }
+    [...tr.children].forEach((s, j) => {
+      s.classList.remove("on");
+      if (j === SL.i) {
+        void s.offsetWidth;
+        s.classList.add("on");
+      }
+    });
+    [...$("#dots").children].forEach((d, j) => {
+      d.className = j < SL.i ? "past" : "";
+      if (j === SL.i) {
+        void d.offsetWidth;
+        d.className = "on";
+      }
+    });
+    clearTimeout(SL.t);
+    if (n > 1 && !REDUCE && !document.hidden) SL.t = setTimeout(() => goSlide(SL.i + 1), DUR);
+  }
+  async function newCover(files) {
+    const ids = [];
+    for (const [i, f] of files.entries()) {
+      toast("Kapak y\xFCkleniyor ".concat(i + 1, "/").concat(files.length, "\u2026"));
+      try {
+        ids.push(await uploadImage(f));
+      } catch (e) {
+        toast(errMsg(e));
+      }
+    }
+    if (ids.length) {
+      await saveSettings({ covers: [...ids, ...coverIds()] });
+      SL.i = 0;
+      SL.key = null;
+      toast("Kapak g\xFCncellendi \u2665");
+    }
+  }
+  function renderCountdown() {
+    const c = $("#cdCard");
+    const dt = parseLocalDT(S.settings.nextMeet);
+    if (!c.dataset.built) {
+      c.dataset.built = "1";
+      c.append(
+        el(
+          "div",
+          { class: "cdhead" },
+          el("div", null, el("div", { class: "sub", text: "bir sonraki bulu\u015Fmam\u0131z" }), el("div", { id: "cdWhen", style: "font-weight:800;opacity:.95" })),
+          el("button", { class: "btn ghost small", type: "button", id: "cdEdit", onclick: () => {
+            const f = $("#cdForm");
+            f.hidden = !f.hidden;
+            if (!f.hidden) $("#cdInput").focus();
+          } }, "De\u011Fi\u015Ftir")
+        ),
+        el("div", { class: "cd", id: "cdBoxes" }),
+        el("p", { id: "cdEmpty", style: "margin:8px 0 0;font-weight:700", text: "Bir sonraki bulu\u015Fman\u0131z\u0131n tarihini ekleyin, geri say\u0131m ba\u015Flas\u0131n." }),
+        el(
+          "form",
+          { id: "cdForm", class: "row", style: "margin-top:12px", hidden: true, onsubmit: (e) => {
+            e.preventDefault();
+            const v2 = $("#cdInput").value;
+            if (!v2) return;
+            saveSettings({ nextMeet: v2 });
+            $("#cdForm").hidden = true;
+            toast("Geri say\u0131m kuruldu \u2665");
+          } },
+          el("input", { class: "field", type: "datetime-local", id: "cdInput" }),
+          el("button", { class: "btn ghost small", type: "submit" }, "Kaydet")
+        )
+      );
+      for (const l of ["G\xFCn", "Saat", "Dakika", "Saniye"]) $("#cdBoxes").append(el("div", null, el("b", { text: "0" }), el("small", { text: l })));
+    }
+    if (document.activeElement !== $("#cdInput")) $("#cdInput").value = S.settings.nextMeet || "";
+    if (!dt) {
+      $("#cdBoxes").hidden = true;
+      $("#cdEmpty").hidden = false;
+      $("#cdEmpty").textContent = "Bir sonraki bulu\u015Fman\u0131z\u0131n tarihini ekleyin, geri say\u0131m ba\u015Flas\u0131n.";
+      $("#cdWhen").textContent = "";
+      $("#cdEdit").textContent = "Tarih ekle";
+      return;
+    }
+    $("#cdEdit").textContent = "De\u011Fi\u015Ftir";
+    $("#cdWhen").textContent = "".concat(dt.getDate(), " ").concat(TRM[dt.getMonth()], " ").concat(TRW[dt.getDay()], ", ").concat(pad(dt.getHours()), ":").concat(pad(dt.getMinutes()));
+    const s = Math.floor((dt - /* @__PURE__ */ new Date()) / 1e3);
+    if (s <= 0) {
+      $("#cdBoxes").hidden = true;
+      $("#cdEmpty").hidden = false;
+      $("#cdEmpty").textContent = "Bulu\u015Fma zaman\u0131 geldi! S\u0131radakini ekleyin.";
+      return;
+    }
+    $("#cdBoxes").hidden = false;
+    $("#cdEmpty").hidden = true;
+    const v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
+    [...$("#cdBoxes").children].forEach((d, i) => {
+      d.firstChild.textContent = i ? pad(v[i]) : v[i];
+    });
+  }
+  function specialItems() {
+    const t = todayKey(), st = startKey(), out = [];
+    const keys = new Set(Object.entries(S.days).filter(([k, d]) => d.special && isKey(k)).map(([k]) => k));
+    if (st) keys.add(st);
+    for (const k of keys) {
+      const d = S.days[k] || {};
+      const recur = !!d.yearly || k === st;
+      const nk = recur ? nextOcc(k, t) : k;
+      out.push({ key: k, show: nk, recur, title: d.title || (k === st ? "Tan\u0131\u015Ft\u0131\u011F\u0131m\u0131z g\xFCn" : "\xD6zel g\xFCn"), yrs: recur ? +nk.slice(0, 4) - +k.slice(0, 4) : 0 });
+    }
+    return out;
+  }
+  function renderShortcuts() {
+    const t = todayKey(), sp = specialItems();
+    const up = sp.filter((s) => s.show >= t).sort((a, b) => a.show.localeCompare(b.show))[0];
+    $("#scSpecialSub").textContent = up ? "".concat(up.title, " \xB7 ").concat(rel(diffDays(t, up.show))) : "".concat(sp.length, " \xF6zel g\xFCn");
+    const nm = Object.keys(D.ms).filter((k) => k >= t).sort()[0];
+    $("#scMsSub").textContent = nm ? "".concat(D.ms[nm][0], " \xB7 ").concat(rel(diffDays(t, nm))) : "Tan\u0131\u015Fma tarihini ekleyin";
+  }
+  function renderCal() {
+    const y = S.month.getFullYear(), m = S.month.getMonth(), t = todayKey(), st = startKey();
+    $("#monthLabel").textContent = "".concat(TRM[m], " ").concat(y);
+    const first = new Date(y, m, 1), off = (first.getDay() + 6) % 7, dim = new Date(y, m + 1, 0).getDate();
+    const cells = Math.ceil((off + dim) / 7) * 7;
+    const g = $("#calGrid");
+    g.replaceChildren();
+    for (let i = 0; i < cells; i++) {
+      const d = new Date(y, m, 1 - off + i), k = keyOf(d), info = S.days[k] || {}, sp = specialOf(k);
+      const cls = ["day"];
+      if (d.getMonth() !== m) cls.push("out");
+      if (k === t) cls.push("today");
+      if (k === st) cls.push("start");
+      if (sp) cls.push("sp");
+      if (D.ms[k]) cls.push("ms");
+      const label = [fmtLong(k)];
+      if (sp && sp.title) label.push(sp.title);
+      if (D.ms[k]) label.push(D.ms[k].join(", "));
+      if (info.title && !sp) label.push(info.title);
+      g.append(el(
+        "button",
+        { class: cls.join(" "), type: "button", "aria-label": label.join(" \u2014 "), onclick: () => openDay(k) },
+        sp ? el("span", { class: "hrt" }, ic("heart")) : null,
+        el("span", { class: "n", text: d.getDate() }),
+        el("span", { class: "mk" }, info.mood ? info.mood : hasMemory(k) ? el("i", { class: "dot" }) : null)
+      ));
+    }
+  }
+  function openList(type) {
+    S.list = type;
+    showOv("#listSheet");
+    $("#listSheet").scrollTop = 0;
+    MEMO.delete($("#listBody"));
+    renderList();
+  }
+  function leaf(k, cls, title, relText, extra, onclick) {
+    const d = parse(k), b = D.byDate[k] || emptyB;
+    return el(
+      "div",
+      { class: "leaf " + cls, role: "button", tabindex: "0", onclick, onkeydown: (e) => {
+        if (e.key === "Enter" && e.target === e.currentTarget) onclick();
+      } },
+      el("div", { class: "pg" }, el("span", { class: "m", text: TRMS[d.getMonth()] }), el("b", { text: d.getDate() }), el("span", { class: "y", text: d.getFullYear() })),
+      el("div", { class: "grow" }, el("div", { class: "t", text: title }), el("div", { class: "rel", text: relText }), extra || null),
+      b.photos[0] ? el("img", { class: "th", src: B(b.photos[0].assetId), alt: "", loading: "lazy" }) : null
+    );
+  }
+  function renderList() {
+    const t = todayKey(), body = $("#listBody");
+    if (S.list === "special") {
+      $("#listSub").textContent = "kalbimizde yeri ayr\u0131";
+      $("#listTitle").textContent = "\xD6zel g\xFCnlerimiz";
+      const items = specialItems();
+      paint(body, JSON.stringify([items, S.days, S.pv, t, Object.keys(D.byDate).length]), () => {
+        const up = items.filter((s) => s.show >= t).sort((a, b) => a.show.localeCompare(b.show));
+        const past = items.filter((s) => s.show < t).sort((a, b) => b.show.localeCompare(a.show));
+        const form = el(
+          "form",
+          { class: "card", style: "display:grid;gap:10px", onsubmit: async (e) => {
+            e.preventDefault();
+            const dk = $("#spDate").value, tt = $("#spTitle").value.trim();
+            if (!isKey(dk) || !tt) return;
+            await saveDay(dk, { special: true, title: tt, yearly: $("#spYearly").checked || null });
+            toast("\xD6zel g\xFCn eklendi \u2665");
+          } },
+          el("span", { class: "lbl", text: "Yeni \xF6zel g\xFCn ekle" }),
+          el("input", { class: "field", id: "spTitle", placeholder: "Ne g\xFCn\xFC? (\xF6r. Do\u011Fum g\xFCn\xFCn)", maxlength: "80", required: true }),
+          el(
+            "div",
+            { class: "row" },
+            el("input", { class: "field", id: "spDate", type: "date", required: true, value: t }),
+            el("label", { class: "switch" }, el("input", { type: "checkbox", id: "spYearly", checked: true }), "Her y\u0131l"),
+            el("button", { class: "btn small", type: "submit" }, "Ekle")
+          )
+        );
+        const mk = (s) => {
+          const n = diffDays(t, s.show);
+          const r = n === 0 ? "Bug\xFCn! \u2665" : rel(n);
+          const extra = el("div", { class: "row", style: "gap:6px" }, s.recur ? el("span", { class: "pill", text: s.yrs > 0 ? "".concat(s.yrs, ". y\u0131l\u0131") : "her y\u0131l" }) : null);
+          return leaf(s.show, (n === 0 ? "today" : "") + (n < 0 ? " past" : ""), s.title, r, extra, () => openDay(s.key));
+        };
+        return [
+          form,
+          el("div", { class: "grp", text: "Yakla\u015Fanlar" }),
+          el("div", { class: "list" }, up.length ? up.map(mk) : el("div", { class: "empty", text: "Yakla\u015Fan \xF6zel g\xFCn yok. Do\u011Fum g\xFCnlerinizi ekleyin." })),
+          past.length ? el("div", { class: "grp", text: "Geride kalanlar" }) : null,
+          past.length ? el("div", { class: "list" }, past.map(mk)) : null
+        ];
+      });
+    } else {
+      $("#listSub").textContent = "ad\u0131m ad\u0131m biz";
+      $("#listTitle").textContent = "D\xF6n\xFCm noktalar\u0131";
+      const keys = Object.keys(D.ms).sort();
+      paint(body, JSON.stringify([keys.length, startKey(), t, S.days, S.pv]), () => {
+        if (!keys.length) return el("div", { class: "empty", text: "Ayarlar\u2019dan tan\u0131\u015Fma tarihinizi ekleyin." });
+        const up = keys.filter((k) => k >= t).slice(0, 12), past = keys.filter((k) => k < t).reverse();
+        const mk = (k) => {
+          var _a;
+          const n = diffDays(t, k), done = !!((_a = S.days[k]) == null ? void 0 : _a.celebrated);
+          const btn = n <= 0 ? el("button", { class: "celeb" + (done ? " on" : ""), type: "button", onclick: (e) => {
+            e.stopPropagation();
+            saveDay(k, { celebrated: !done || null });
+          } }, done ? ic("check") : null, done ? "Kutlad\u0131k" : "Kutlad\u0131k m\u0131?") : null;
+          return leaf(k, "ms" + (n === 0 ? " today" : "") + (n < 0 ? " past" : ""), D.ms[k].join(" \xB7 "), n === 0 ? "Bug\xFCn! \u2665" : rel(n), btn, () => openDay(k));
+        };
+        const nxt = up[0];
+        return [
+          nxt ? el(
+            "div",
+            { class: "card", style: "display:grid;gap:4px" },
+            el("span", { class: "sub", text: "s\u0131radaki" }),
+            el("b", { style: "font-family:var(--display);font-size:24px;font-weight:600", text: D.ms[nxt].join(" \xB7 ") }),
+            el("span", { class: "muted", style: "font-weight:700", text: "".concat(fmtLong(nxt), " \xB7 ").concat(rel(diffDays(t, nxt))) })
+          ) : null,
+          el("div", { class: "grp", text: "Yakla\u015Fanlar" }),
+          el("div", { class: "list" }, up.map(mk)),
+          past.length ? el("div", { class: "grp", text: "Geride kalanlar" }) : null,
+          past.length ? el("div", { class: "list" }, past.map(mk)) : null
+        ];
+      });
+    }
+  }
+  const isLocked = (l) => !isKey(l.openOn) || l.openOn > todayKey();
+  function songCard(url, name) {
+    const safe = /^https:\/\//.test(url || "");
+    return el(
+      "div",
+      { class: "songcard" },
+      el("span", { class: "sp" }, ic("play")),
+      el("span", { class: "small muted", style: "font-weight:800", text: "Bu mektubun \u015Fark\u0131s\u0131" }),
+      el("b", { text: name || "Spotify \u015Fark\u0131s\u0131" }),
+      safe ? el("a", { href: url, target: "_blank", rel: "noopener" }, "Spotify\u2019da dinle \u2192") : null
+    );
+  }
+  function renderLetters() {
+    const t = todayKey();
+    const L = [...S.letters];
+    const open = L.filter((l) => !isLocked(l)).sort((a, b) => (b.at || 0) - (a.at || 0));
+    const locked = L.filter(isLocked).sort((a, b) => (a.openOn || "").localeCompare(b.openOn || ""));
+    const ordered = [...open, ...locked];
+    let sel = ordered.find((l) => l.id === S.letterSel) || ordered[0];
+    S.letterSel = (sel == null ? void 0 : sel.id) || null;
+    paint($("#letterFeature"), JSON.stringify([sel, t, S.pv]), () => {
+      if (!sel) return el(
+        "div",
+        { class: "empty" },
+        el("div", { class: "sub", text: "ilk mektubu sen yaz" }),
+        el("p", { style: "margin:6px 0 12px", text: "Foto\u011Fraf, ses kayd\u0131 ve \u015Fark\u0131yla s\xFCsle. \u0130stersen ileride bir g\xFCne m\xFCh\xFCrle." }),
+        el("button", { class: "btn", type: "button", onclick: openCompose }, "Mektup yaz")
+      );
+      const lk = isLocked(sel), mine = sel.by && sel.by === S.me;
+      const delBtn = mine || !sel.by ? el("button", { class: "iconbtn", type: "button", "aria-label": "Mektubu sil", style: "margin-left:auto;width:32px;height:32px", onclick: async () => {
+        if (await ask("Bu mektup kal\u0131c\u0131 olarak silinsin mi?")) {
+          S.letterSel = null;
+          del("letters", sel.id);
+        }
+      } }, ic("trash")) : null;
+      if (lk) return el(
+        "div",
+        { class: "fade-in", style: "display:grid;gap:12px" },
+        el("div", { class: "envelope" }, el("div", { class: "seal" }, ic("heart")), el(
+          "div",
+          { class: "etext" },
+          el("div", { style: "font-family:var(--display);font-size:20px;font-weight:600;overflow-wrap:anywhere", text: sel.title || "Mektup" }),
+          "".concat(fmtShort(sel.openOn), " tarihinde a\xE7\u0131lacak \xB7 ").concat(rel(diffDays(t, sel.openOn)))
+        )),
+        el("div", { class: "row" }, byLine(sel.by, sel.at), el("span", { class: "small muted", text: mine ? "\xB7 Senin mektubun, o g\xFCn birlikte okuyacaks\u0131n\u0131z." : "\xB7 Sana bir mektup var, sabret \u2665" }), delBtn)
+      );
+      const photos = (sel.photos || []).filter((x) => typeof x === "string"), audios = (sel.audios || []).filter((x) => typeof x === "string"), hasSong = !!sel.songUrl;
+      return el(
+        "article",
+        { class: "paper fade-in" },
+        el("h3", { text: sel.title || "Mektup" }),
+        el("div", { class: "meta" }, byLine(sel.by, sel.at), sel.openOn && sel.openOn > new Date(sel.at || 0).toISOString().slice(0, 10) ? el("span", { class: "pill lilac", text: "".concat(fmtShort(sel.openOn), " tarihinde a\xE7\u0131ld\u0131") }) : null, delBtn),
+        el(
+          "div",
+          { class: "lcols" + (hasSong ? " hasSong" : "") },
+          el(
+            "div",
+            { style: "min-width:0" },
+            el("div", { class: "lbody", text: sel.body || "" }),
+            photos.length || audios.length ? el(
+              "div",
+              { class: "lmedia" },
+              photos.length ? el("div", { class: "photos" }, photos.map((id) => el("button", { class: "ph", type: "button", "aria-label": "Foto\u011Fraf\u0131 b\xFCy\xFCt", onclick: () => openPhoto({ assetId: id }, sel.title || "Mektup", null) }, el("img", { src: B(id), alt: "", loading: "lazy" })))) : null,
+              audios.map((id) => audioRow(id))
+            ) : null
+          ),
+          hasSong ? songCard(sel.songUrl, sel.songName) : null
+        )
+      );
+    });
+    const rest = ordered.filter((l) => l.id !== S.letterSel);
+    $("#railHead").hidden = !rest.length;
+    paint($("#letterRail"), JSON.stringify([rest.map((l) => [l.id, l.title, l.openOn, l.body && l.body.length, l.songName, (l.photos || []).length, (l.audios || []).length]), t]), () => rest.map((l) => {
+      const lk = isLocked(l);
+      return el(
+        "button",
+        { class: "rcard" + (lk ? " locked" : ""), type: "button", onclick: () => {
+          S.letterSel = l.id;
+          renderLetters();
+          $("#v-letters").scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "start" });
+        } },
+        el("span", { class: lk ? "pill" : "pill lilac", text: lk ? "\u{1F512} ".concat(rel(diffDays(t, l.openOn))) : "a\xE7\u0131k" }),
+        el("b", { text: l.title || "Mektup" }),
+        lk ? el("div", { class: "prev", text: "M\xFCh\xFCrl\xFC bir mektup\u2026 a\xE7\u0131laca\u011F\u0131 g\xFCn\xFC bekle." }) : el("div", { class: "prev", text: (l.body || "").slice(0, 140) }),
+        el("div", { class: "icons" }, (l.photos || []).length ? [ic("image"), String(l.photos.length)] : null, (l.audios || []).length ? [ic("mic"), String(l.audios.length)] : null, l.songUrl ? ic("music") : null)
+      );
+    }));
+  }
+  const C = { photos: [], audios: [], when: "now", busy: 0 };
+  function annivNext() {
+    const st = startKey(), t = todayKey();
+    if (!st) return addMonths(t, 12);
+    let k = addMonths(st, 12);
+    while (k <= t) k = addMonths(k, 12);
+    return k;
+  }
+  function openCompose() {
+    C.photos = [];
+    C.audios = [];
+    C.when = "now";
+    C.busy = 0;
+    $("#lTitle").value = "";
+    $("#lBody").value = "";
+    $("#lSong").value = "";
+    $("#lSongName").value = "";
+    $("#lOpen").value = annivNext();
+    $("#lOpen").min = addDays(todayKey(), 1);
+    showOv("#composeSheet");
+    $("#composeSheet").scrollTop = 0;
+    renderCompose();
+  }
+  function renderCompose() {
+    document.querySelectorAll("#whenChips button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.when === C.when)));
+    $("#lOpen").hidden = C.when !== "pick";
+    const a = annivNext();
+    $("#whenHint").textContent = C.when === "now" ? "G\xF6nderir g\xF6ndermez okunabilir." : C.when === "anniv" ? "".concat(fmtShort(a), " tarihine kadar m\xFCh\xFCrl\xFC kal\u0131r.") : "Se\xE7ti\u011Fin g\xFCne kadar m\xFCh\xFCrl\xFC kal\u0131r.";
+    $("#lSubmit").textContent = C.when === "now" ? "Mektubu g\xF6nder" : "Mektubu m\xFCh\xFCrle";
+    $("#lSubmit").disabled = C.busy > 0;
+    const g = $("#cPhotos");
+    g.replaceChildren(...C.photos.map((id) => el(
+      "div",
+      { class: "cvt" },
+      el("div", { class: "ph" }, el("img", { src: B(id), alt: "" })),
+      el("button", { class: "rm", type: "button", "aria-label": "Foto\u011Fraf\u0131 \xE7\u0131kar", onclick: () => {
+        C.photos = C.photos.filter((x) => x !== id);
+        S.assets && S.assets.delete(id).catch(() => {
+        });
+        renderCompose();
+      } }, ic("x"))
+    )));
+    if (S.assets) g.append(el("button", { class: "ph addph", type: "button", onclick: () => pick("img", async (f) => {
+      C.busy++;
+      renderCompose();
+      for (const [i, x] of f.entries()) {
+        $("#cPhState").textContent = "Y\xFCkleniyor ".concat(i + 1, "/").concat(f.length, "\u2026");
+        try {
+          C.photos.push(await uploadImage(x));
+        } catch (e) {
+          toast(errMsg(e));
+        }
+        renderCompose();
+      }
+      $("#cPhState").textContent = "";
+      C.busy--;
+      renderCompose();
+    }) }, el("span", null, ic("plus"), "Ekle")));
+    $("#cAudios").replaceChildren(...C.audios.map((id) => audioRow(id, () => {
+      C.audios = C.audios.filter((x) => x !== id);
+      S.assets && S.assets.delete(id).catch(() => {
+      });
+      renderCompose();
+    })));
+    if (!S.assets) $("#cAudios").append(el("p", { class: "hint", text: "Foto\u011Fraf ve ses eklemek i\xE7in d\xFCzenleme izni gerekiyor." }));
+  }
+  async function composeAudio(files) {
+    C.busy++;
+    renderCompose();
+    for (const f of files) {
+      try {
+        C.audios.push(await uploadAudio(f, (s) => $("#cAuState").textContent = s));
+      } catch (e) {
+        toast(errMsg(e));
+      }
+    }
+    $("#cAuState").textContent = "";
+    C.busy--;
+    renderCompose();
+  }
+  function renderGoals() {
+    const G = S.goals, done = G.filter((g) => g.done), act = G.filter((g) => !g.done).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999") || (a.at || 0) - (b.at || 0)), t = todayKey();
+    $("#goalStat").textContent = G.length ? "".concat(done.length, " / ").concat(G.length, " hedef tamamland\u0131") : "Hen\xFCz hedef yok";
+    const pct = G.length ? Math.round(done.length / G.length * 100) : 0;
+    $("#goalPct").textContent = G.length ? "%".concat(pct) : "";
+    $("#goalBar").style.width = pct + "%";
+    const row = (g) => el(
+      "div",
+      { class: "item" + (g.done ? " done" : "") },
+      el("button", { class: "check" + (g.done ? " on" : ""), type: "button", "aria-label": g.done ? "Tamamlanmad\u0131 olarak i\u015Faretle" : "Tamamland\u0131 olarak i\u015Faretle", onclick: () => toggleGoal(g) }, g.done ? ic("check") : null),
+      el(
+        "div",
+        { class: "grow" },
+        el("div", { class: "t", text: g.title }),
+        g.done && isKey(g.doneOn) ? el("button", { class: "datebtn", type: "button", onclick: () => openDay(g.doneOn), text: "".concat(fmtShort(g.doneOn), " tarihinde ba\u015Fard\u0131k \u2665") }) : isKey(g.due) ? el("div", { class: "d", text: "Hedef: ".concat(fmtShort(g.due), " \xB7 ").concat(rel(diffDays(t, g.due))) }) : null
+      ),
+      el("button", { class: "iconbtn", type: "button", "aria-label": "Hedefi sil", onclick: async () => {
+        if (await ask("\u201C".concat(g.title, "\u201D silinsin mi?"))) del("goals", g.id);
+      } }, ic("trash"))
+    );
+    paint($("#goalList"), JSON.stringify([act, t]), () => act.length ? act.map(row) : el("div", { class: "empty", text: "Birlikte ula\u015Fmak istedi\u011Finiz bir hedef yaz\u0131n." }));
+    $("#goalDoneWrap").hidden = !done.length;
+    paint($("#goalDone"), JSON.stringify(done), () => done.sort((a, b) => (b.doneOn || "").localeCompare(a.doneOn || "")).map(row));
+  }
+  async function toggleGoal(g) {
+    try {
+      if (g.done) await S.db.doc("goals/" + g.id).update({ done: false, doneOn: null, doneAt: null, doneBy: null });
+      else {
+        const t = todayKey();
+        await S.db.doc("goals/" + g.id).update({ done: true, doneOn: t, doneAt: Date.now(), doneBy: S.me || null });
+        await addTo("entries", { date: t, kind: "note", text: "Bir hedefimize ula\u015Ft\u0131k: ".concat(g.title, " \u{1F389}") });
+        toast("Tebrikler! Bug\xFCn\xFCn takvimine eklendi");
+      }
+    } catch (e) {
+      toast(errMsg(e));
+    }
+  }
+  function renderSettings() {
+    const a = document.activeElement;
+    if (a !== $("#sStart")) $("#sStart").value = S.settings.startDate || "";
+    if (a !== $("#sMeet")) $("#sMeet").value = S.settings.nextMeet || "";
+    const has = !!S.settings.pinHash;
+    $("#pinState").textContent = has ? "PIN a\xE7\u0131k. Bu cihazda bir kez girince tekrar sorulmaz; \u201C\u015Eimdi kilitle\u201D ile tekrar sorulur." : "PIN kapal\u0131.";
+    $("#pinActions").hidden = !has;
+    const covers = coverIds();
+    paint($("#coverGrid"), covers.join() + !!S.assets, () => [
+      ...covers.map((id, j) => el(
+        "div",
+        { class: "cvt" },
+        el("button", { class: "ph", type: "button", "aria-label": j ? "\u0130lk s\u0131raya al" : "\u0130lk s\u0131radaki kapak", onclick: () => {
+          if (j) saveSettings({ covers: [id, ...covers.filter((x) => x !== id)] });
+        } }, el("img", { src: B(id), alt: "", loading: "lazy" })),
+        j === 0 ? el("span", { class: "first", text: "\u0130lk" }) : null,
+        el("button", { class: "rm", type: "button", "aria-label": "Kapaktan kald\u0131r", onclick: async () => {
+          if (!await ask("Bu foto\u011Fraf kapaktan kald\u0131r\u0131ls\u0131n m\u0131?", "Kald\u0131r")) return;
+          await saveSettings({ covers: covers.filter((x) => x !== id) });
+          if (S.assets && !S.entries.some((e) => e.assetId === id)) S.assets.delete(id).catch(() => {
+          });
+        } }, ic("x"))
+      )),
+      S.assets ? el("button", { class: "ph addph", type: "button", onclick: () => pick("img", newCover) }, el("span", null, ic("plus"), "Ekle")) : null
+    ]);
+  }
+  function openDay(k) {
+    S.open = k;
+    showOv("#sheet");
+    $("#noteText").value = "";
+    $("#songUrl").value = "";
+    $("#songName").value = "";
+    $("#sheet").scrollTop = 0;
+    renderSheet(true);
+  }
+  function renderSheet(fresh) {
+    const k = S.open, d = S.days[k] || {}, b = D.byDate[k] || emptyB, st = startKey();
+    $("#sheetTitle").textContent = fmtLong(k);
+    const sp = specialOf(k);
+    paint($("#sheetSub"), JSON.stringify([k, st, D.ms[k], sp]), () => [
+      st ? el("span", { class: "small muted", style: "font-weight:800", text: diffDays(st, k) >= 0 ? "Birlikte ".concat(diffDays(st, k) + 1, ". g\xFCn\xFCm\xFCz") : "Tan\u0131\u015Fmadan \xF6nce" }) : null,
+      k === st ? el("span", { class: "pill", text: "\u2665 Tan\u0131\u015Ft\u0131\u011F\u0131m\u0131z g\xFCn" }) : null,
+      sp && sp.recur ? el("span", { class: "pill", text: "\u2665 ".concat(sp.title || "\xD6zel g\xFCn") }) : null,
+      ...(D.ms[k] || []).map((l) => el("span", { class: "pill lilac", text: "\u2605 " + l }))
+    ]);
+    const a = document.activeElement;
+    if (fresh || a !== $("#dTitle")) $("#dTitle").value = d.title || "";
+    if (fresh || a !== $("#dPlace")) $("#dPlace").value = d.place || "";
+    const pl = $("#dPlaceLink");
+    pl.hidden = !d.place;
+    if (d.place) pl.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(d.place);
+    $("#dSpecial").checked = !!d.special;
+    $("#dYearly").checked = !!d.yearly;
+    $("#yearlyWrap").hidden = !d.special;
+    paint($("#moods"), k + "|" + (d.mood || ""), () => MOODS.map((e) => el("button", { type: "button", "aria-pressed": String(d.mood === e), "aria-label": "Mod " + e, onclick: () => saveDay(k, { mood: d.mood === e ? null : e }) }, e)));
+    paint($("#photoGrid"), k + JSON.stringify(b.photos.map((p) => p.id)) + !!S.assets, () => [
+      ...b.photos.map((p) => el(
+        "button",
+        { class: "ph", type: "button", "aria-label": "Foto\u011Fraf\u0131 b\xFCy\xFCt", onclick: () => openPhoto(p, fmtShort(p.date) + (who(p.by).name ? " \xB7 ".concat(who(p.by).name, " ekledi") : ""), p) },
+        el("img", { src: B(p.assetId), alt: "", loading: "lazy", onerror: (e) => e.target.style.visibility = "hidden" })
+      )),
+      S.assets ? el("button", { class: "ph addph", type: "button", onclick: () => pick("img", (f) => dayPhotos(k, f)) }, el("span", null, ic("plus"), "Ekle")) : null,
+      !S.assets && !b.photos.length ? el("div", { class: "small muted", style: "grid-column:1/-1", text: "Hen\xFCz foto\u011Fraf yok." }) : null
+    ]);
+    $("#noUpload").hidden = !!S.assets;
+    $("#audioBtns").hidden = !S.assets;
+    paint($("#audioList"), k + JSON.stringify(b.audios.map((x) => x.id)) + S.pv, () => b.audios.length ? b.audios.map((x) => el("div", { style: "display:grid;gap:4px" }, audioRow(x.assetId, async () => {
+      if (await ask("Bu ses kayd\u0131 silinsin mi?")) {
+        await del("entries", x.id);
+        S.assets && S.assets.delete(x.assetId).catch(() => {
+        });
+      }
+    }), byLine(x.by, x.at))) : el("div", { class: "small muted", text: "Sesini b\u0131rak, sonra dinlesin \u2665" }));
+    paint($("#noteList"), k + JSON.stringify(b.notes.map((n) => [n.id, n.text, n.by])) + S.pv, () => b.notes.length ? b.notes.map((n) => el(
+      "div",
+      { class: "note" },
+      el("p", { text: n.text || "" }),
+      byLine(n.by, n.at, el("button", { class: "iconbtn", type: "button", "aria-label": "Notu sil", style: "width:28px;height:28px;margin-left:auto", onclick: async () => {
+        if (await ask("Bu not silinsin mi?")) del("entries", n.id);
+      } }, ic("trash")))
+    )) : el("div", { class: "small muted", text: "Bu g\xFCne dair ilk notu sen yaz." }));
+    paint($("#dSongs"), k + JSON.stringify(b.songs.map((s) => [s.id, s.url, s.text])) + S.pv, () => b.songs.length ? b.songs.map((s) => {
+      const safe = /^https:\/\//.test(s.url || "");
+      return el(
+        "div",
+        { class: "song" },
+        el("span", { class: "sp" }, ic("play")),
+        el("div", { class: "grow" }, safe ? el("a", { href: s.url, target: "_blank", rel: "noopener", text: s.text || "Spotify\u2019da dinle" }) : el("span", { text: s.text || "\u015Eark\u0131" }), byLine(s.by, null)),
+        el("button", { class: "iconbtn", type: "button", "aria-label": "\u015Eark\u0131y\u0131 kald\u0131r", onclick: async () => {
+          if (await ask("Bu \u015Fark\u0131 bu g\xFCnden kald\u0131r\u0131ls\u0131n m\u0131?")) del("entries", s.id);
+        } }, ic("x"))
+      );
+    }) : el("div", { class: "small muted", text: "Bu g\xFCn\xFCn \u015Fark\u0131s\u0131 ne?" }));
+  }
+  async function dayPhotos(k, files) {
+    let i = 0;
+    for (const f of files) {
+      i++;
+      $("#upState").textContent = "Y\xFCkleniyor ".concat(i, "/").concat(files.length, "\u2026");
+      if (!S.open) toast("Foto\u011Fraf y\xFCkleniyor ".concat(i, "/").concat(files.length, "\u2026"));
+      try {
+        const id = await uploadImage(f);
+        await addTo("entries", { date: k, kind: "photo", assetId: id });
+      } catch (e) {
+        toast(errMsg(e));
+      }
+    }
+    $("#upState").textContent = "";
+    if (!S.open) toast("Foto\u011Fraf bug\xFCne eklendi \u2665");
+  }
+  async function dayAudio(k, files) {
+    for (const f of files) {
+      try {
+        const id = await uploadAudio(f, (s) => {
+          $("#audState").textContent = s;
+          if (!S.open) toast(s);
+        });
+        await addTo("entries", { date: k, kind: "audio", assetId: id });
+        if (!S.open) toast("Ses kayd\u0131 bug\xFCne eklendi \u2665");
+      } catch (e) {
+        toast(errMsg(e));
+      }
+    }
+    $("#audState").textContent = "";
+  }
+  let lbItem = null;
+  function openPhoto(p, cap, deletable) {
+    lbItem = deletable || null;
+    $("#lbImg").src = B(p.assetId);
+    $("#lbCap").textContent = cap || "";
+    $("#lbDel").hidden = !deletable;
+    $("#lightbox").hidden = false;
+  }
+  function closePhoto() {
+    $("#lightbox").hidden = true;
+    $("#lbImg").removeAttribute("src");
+    lbItem = null;
+  }
+  let GROUPS = [];
+  function slidesForDay(k) {
+    const b = D.byDate[k] || emptyB, d = S.days[k] || {}, out = [];
+    for (const p of b.photos) out.push({ t: "photo", id: p.assetId, title: d.title || "", sub: fmtShort(k) });
+    for (const n of b.notes) {
+      const w = who(n.by).name;
+      out.push({ t: "text", text: n.text || "", sub: w ? w === "Sen" ? "senin notun" : "".concat(w, " yazd\u0131") : "", g: "g2" });
+    }
+    for (const s of b.songs) out.push({ t: "song", url: s.url, name: s.text, g: "g3" });
+    if (!out.length && (d.title || d.place)) out.push({ t: "intro", head: fmtShort(k), title: [d.title, d.place].filter(Boolean).join(" \xB7 "), g: "g2" });
+    return out;
+  }
+  function firstPhoto(slides) {
+    var _a;
+    return ((_a = slides.find((s) => s.t === "photo")) == null ? void 0 : _a.id) || null;
+  }
+  function buildStories() {
+    const t = todayKey(), st = startKey(), G = [];
+    const tms = D.ms[t], sp = specialOf(t), tSlides = [];
+    if (tms) tSlides.push({ t: "stat", big: "\u2665", label: "Bug\xFCn ".concat(tms.join(" \xB7 ")), sub: fmtLong(t), g: "g1" });
+    if (sp && !tms) tSlides.push({ t: "intro", head: "bug\xFCn \xE7ok \xF6zel", title: sp.title || "\xD6zel g\xFCn\xFCm\xFCz", g: "g1" });
+    tSlides.push(...slidesForDay(t));
+    if (tSlides.length) G.push({
+      id: "today",
+      label: "Bug\xFCn",
+      head: "Bug\xFCn",
+      when: fmtLong(t),
+      slides: tSlides,
+      face: { img: firstPhoto(tSlides), emoji: "\u2600\uFE0F", g: "g1" },
+      remind: tms || sp ? { sub: "bug\xFCn \xF6zel bir g\xFCn", title: tms ? "".concat(tms.join(" \xB7 "), " kutlu olsun \u2665") : sp.title || "\xD6zel g\xFCn\xFCm\xFCz" } : null
+    });
+    const offs = [[addDays(t, -7), "1 hafta \xF6nce"], [addMonths(t, -1), "1 ay \xF6nce"], [addMonths(t, -3), "3 ay \xF6nce"], [addMonths(t, -6), "6 ay \xF6nce"]];
+    for (let y = 1; y <= 15; y++) offs.push([addMonths(t, -12 * y), y === 1 ? "Ge\xE7en y\u0131l" : "".concat(y, " y\u0131l \xF6nce")]);
+    for (const [k, l] of offs) {
+      if (!hasMemory(k)) continue;
+      const sl = slidesForDay(k), d = S.days[k] || {};
+      G.push({
+        id: "fb-" + k,
+        label: l,
+        head: "".concat(l, " bug\xFCn"),
+        when: fmtLong(k),
+        day: k,
+        slides: [{ t: "intro", head: "".concat(l, " bug\xFCn"), title: d.title || fmtLong(k), g: "g2" }, ...sl],
+        face: { img: firstPhoto(sl), emoji: "\u{1F570}\uFE0F", g: "g2" },
+        remind: { sub: "".concat(l.toLowerCase(), " bug\xFCn"), title: d.title || "O g\xFCn\xFC hat\u0131rla \u2665" }
+      });
+    }
+    const up = specialItems().filter((s) => s.show > t).map((s) => ({ k: s.show, title: s.title })).concat(Object.keys(D.ms).filter((k) => k > t).map((k) => ({ k, title: D.ms[k].join(" \xB7 ") }))).sort((a, b) => a.k.localeCompare(b.k)).filter((x) => diffDays(t, x.k) <= 7);
+    if (up.length) {
+      const n = diffDays(t, up[0].k);
+      G.push({
+        id: "up-" + up[0].k,
+        label: "Yakla\u015F\u0131yor",
+        head: "Yakla\u015Fan g\xFCnler",
+        when: "geri say\u0131m",
+        slides: up.map((x) => ({ t: "stat", big: diffDays(t, x.k), label: diffDays(t, x.k) === 1 ? "g\xFCn kald\u0131, yar\u0131n!" : "g\xFCn kald\u0131", sub: "".concat(x.title, " \xB7 ").concat(fmtDM(x.k)), g: "g4" })),
+        face: { emoji: "\u23F3", g: "g4" },
+        remind: n <= 3 ? { sub: n === 1 ? "yar\u0131n" : "".concat(n, " g\xFCn kald\u0131"), title: up[0].title } : null
+      });
+    }
+    const recent = S.entries.filter((e) => e.kind === "photo" && e.assetId && isKey(e.date)).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 12);
+    if (recent.length) G.push({
+      id: "recent",
+      label: "Son an\u0131lar",
+      head: "Son an\u0131lar\u0131m\u0131z",
+      when: "".concat(recent.length, " foto\u011Fraf"),
+      slides: recent.map((p) => {
+        var _a;
+        return { t: "photo", id: p.assetId, title: ((_a = S.days[p.date]) == null ? void 0 : _a.title) || "", sub: fmtShort(p.date), day: p.date };
+      }),
+      face: { img: recent[0].assetId, g: "g1" }
+    });
+    const cnt = (k) => S.entries.filter((e) => e.kind === k).length;
+    const W = [{ t: "intro", head: "\xF6zetimiz", title: "Bizim hik\xE2yemiz, rakamlarla", g: "g3" }];
+    if (st && diffDays(st, t) >= 0) W.push({ t: "stat", big: diffDays(st, t) + 1, label: "g\xFCnd\xFCr birlikteyiz", sub: "".concat(fmtShort(st), "\u2019den beri"), g: "g1" });
+    const ph = cnt("photo"), no = cnt("note"), so = cnt("song"), au = cnt("audio");
+    if (ph) W.push({ t: "stat", big: ph, label: "foto\u011Fraf biriktirdik", sub: "her biri ayr\u0131 bir an", g: "g2" });
+    if (no) W.push({ t: "stat", big: no, label: "not d\xFC\u015Ft\xFCk", sub: "takvimimizin kenarlar\u0131na", g: "g4" });
+    if (so) {
+      const last = S.entries.filter((e) => e.kind === "song").sort((a, b) => (b.at || 0) - (a.at || 0))[0];
+      W.push({ t: "stat", big: so, label: "\u015Fark\u0131m\u0131z var", sub: (last == null ? void 0 : last.text) ? "son eklenen: ".concat(last.text) : "", g: "g3" });
+    }
+    if (au) W.push({ t: "stat", big: au, label: "ses kayd\u0131", sub: "sesini dinlemek gibisi yok", g: "g5" });
+    if (S.letters.length) W.push({ t: "stat", big: S.letters.length, label: "mektup yazd\u0131k", sub: "".concat(S.letters.filter(isLocked).length, " tanesi h\xE2l\xE2 m\xFCh\xFCrl\xFC"), g: "g1" });
+    if (S.goals.length) W.push({ t: "stat", big: "".concat(S.goals.filter((g) => g.done).length, "/").concat(S.goals.length), label: "hedefe ula\u015Ft\u0131k", sub: "", g: "g2" });
+    const moods = {};
+    for (const d of Object.values(S.days)) if (d.mood) moods[d.mood] = (moods[d.mood] || 0) + 1;
+    const topM = Object.entries(moods).sort((a, b) => b[1] - a[1])[0];
+    if (topM) W.push({ t: "emoji", e: topM[0], label: "en \xE7ok hissetti\u011Fimiz", sub: "".concat(topM[1], " g\xFCn"), g: "g4" });
+    const per = {};
+    for (const e of S.entries) if (isKey(e.date)) per[e.date] = (per[e.date] || 0) + 1;
+    const busy = Object.entries(per).sort((a, b) => b[1] - a[1])[0];
+    if (busy && busy[1] > 1) W.push({ t: "stat", big: busy[1], label: "an\u0131yla en dolu g\xFCn\xFCm\xFCz", sub: fmtLong(busy[0]), g: "g5", day: busy[0] });
+    W.push({ t: "intro", head: "devam\u0131 gelecek", title: "Daha nice g\xFCnlere \u2665", g: "g1" });
+    G.push({ id: "wrapped", label: "\xD6zetimiz", head: "Bizim \xF6zetimiz", when: "Spotify Wrapped gibi", slides: W, face: { emoji: "\u2728", g: "g3" } });
+    return G;
+  }
+  const sigOf = (g) => g.id + ":" + g.slides.length;
+  function seenMap() {
+    try {
+      return JSON.parse(LS.get("biz-seen") || "{}") || {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function renderStories() {
+    GROUPS = buildStories();
+    const seen = seenMap();
+    paint($("#stories"), JSON.stringify(GROUPS.map((g) => [sigOf(g), g.face.img, seen[g.id] === sigOf(g)])), () => GROUPS.map((g) => el(
+      "button",
+      { class: "bub", type: "button", onclick: () => openStory(g) },
+      el("span", { class: "ring" + (seen[g.id] === sigOf(g) ? " seen" : "") }, el("span", { class: "face " + g.face.g }, g.face.img ? el("img", { src: B(g.face.img), alt: "", loading: "lazy" }) : g.face.emoji)),
+      el("span", { class: "l", text: g.label })
+    )));
+  }
+  const SV = { g: null, i: 0, t: null, t0: 0, left: 0, down: 0, x: 0 };
+  function openStory(g) {
+    SV.g = g;
+    const seen = seenMap();
+    seen[g.id] = sigOf(g);
+    LS.set("biz-seen", JSON.stringify(seen));
+    MEMO.delete($("#stories"));
+    $("#sAv").className = "av " + g.face.g;
+    $("#sAv").replaceChildren(g.face.img ? el("img", { src: B(g.face.img), alt: "" }) : g.face.emoji);
+    $("#sName").textContent = g.head;
+    $("#sWhen").textContent = g.when || "";
+    $("#sbars").replaceChildren(...g.slides.map(() => el("i")));
+    $("#story").hidden = false;
+    document.body.style.overflow = "hidden";
+    $("#remind").hidden = true;
+    showStory(0);
+    renderStories();
+  }
+  function closeStory() {
+    clearTimeout(SV.t);
+    $("#story").hidden = true;
+    $("#sstage").replaceChildren();
+    if (!OV.length) document.body.style.overflow = "";
+  }
+  function slideEl(s) {
+    const stop = (e) => e.stopPropagation();
+    if (s.t === "photo") return el(
+      "div",
+      { class: "sslide", style: "padding:0" },
+      el("img", { class: "bgi", src: B(s.id), alt: "" }),
+      el("img", { class: "fg", src: B(s.id), alt: "" }),
+      s.title || s.sub ? el("div", { class: "cap" }, s.title ? el("b", { text: s.title }) : null, el("span", { text: s.sub || "" })) : null
+    );
+    const box = el("div", { class: "sslide " + (s.g || "g1") });
+    let inner;
+    if (s.t === "text") inner = [el("div", { class: "stxt", text: s.text }), s.sub ? el("div", { class: "ssmall", text: s.sub }) : null];
+    else if (s.t === "song") inner = [
+      el("div", { class: "ssmall", text: "bu g\xFCn\xFCn \u015Fark\u0131s\u0131" }),
+      el("div", { class: "shand", text: s.name || "Spotify \u015Fark\u0131s\u0131" }),
+      /^https:\/\//.test(s.url || "") ? el("a", { class: "sspot", href: s.url, target: "_blank", rel: "noopener", onpointerdown: stop, onpointerup: stop, onclick: stop }, ic("play"), "Spotify\u2019da dinle") : null
+    ];
+    else if (s.t === "stat") inner = [el("div", { class: "sbig", text: String(s.big) }), el("div", { class: "shand", text: s.label }), s.sub ? el("div", { class: "ssmall", text: s.sub }) : null];
+    else if (s.t === "emoji") inner = [el("div", { class: "semoji", text: s.e }), el("div", { class: "shand", text: s.label }), s.sub ? el("div", { class: "ssmall", text: s.sub }) : null];
+    else inner = [el("div", { class: "shand", style: "opacity:.9", text: s.head || "" }), el("div", { style: "font-family:var(--display);font-weight:600;font-size:clamp(30px,8vw,44px);line-height:1.1;text-wrap:balance;overflow-wrap:anywhere", text: s.title || "" })];
+    box.append(el("div", { class: "sinner" }, inner));
+    return box;
+  }
+  function showStory(i) {
+    const sl = SV.g.slides;
+    if (i < 0) i = 0;
+    if (i >= sl.length) return closeStory();
+    SV.i = i;
+    $("#story").classList.remove("paused");
+    $("#sstage").replaceChildren(slideEl(sl[i]));
+    const dur = sl[i].t === "photo" ? 5e3 : sl[i].t === "text" ? 7e3 : 4500;
+    [...$("#sbars").children].forEach((b, j) => {
+      b.className = j < i ? "past" : "";
+      if (j === i) {
+        b.style.setProperty("--d", dur + "ms");
+        void b.offsetWidth;
+        b.className = "on";
+      }
+    });
+    startStoryTimer(dur);
+  }
+  function startStoryTimer(ms) {
+    clearTimeout(SV.t);
+    SV.t0 = Date.now();
+    SV.left = ms;
+    SV.t = setTimeout(() => showStory(SV.i + 1), ms);
+  }
+  function pauseStory() {
+    clearTimeout(SV.t);
+    SV.left -= Date.now() - SV.t0;
+    $("#story").classList.add("paused");
+  }
+  function resumeStory() {
+    $("#story").classList.remove("paused");
+    startStoryTimer(Math.max(300, SV.left));
+  }
+  let reminded = false;
+  function maybeRemind() {
+    if (reminded || $("#app").hidden) return;
+    const t = todayKey();
+    if (LS.get("biz-remind") === t) {
+      reminded = true;
+      return;
+    }
+    const g = GROUPS.find((x) => x.id === "today" && x.remind) || GROUPS.find((x) => x.id.startsWith("fb-")) || GROUPS.find((x) => x.id.startsWith("up-") && x.remind);
+    reminded = true;
+    if (!g) return;
+    const done = () => {
+      LS.set("biz-remind", t);
+      $("#remind").hidden = true;
+    };
+    $("#remind").replaceChildren(
+      el("span", { class: "face " + g.face.g }, g.face.img ? el("img", { src: B(g.face.img), alt: "" }) : g.face.emoji),
+      el("div", { class: "grow" }, el("div", { class: "sub", text: g.remind.sub }), el("b", { text: g.remind.title })),
+      el("button", { class: "btn small", type: "button", onclick: () => {
+        done();
+        openStory(g);
+      } }, "\u0130zle"),
+      el("button", { class: "iconbtn", type: "button", "aria-label": "Kapat", style: "width:32px;height:32px", onclick: done }, ic("x"))
+    );
+    $("#remind").hidden = false;
+  }
+  const VERB = { photo: ["bir foto\u011Fraf ekledi", "g1"], note: ["bir not d\xFC\u015Ft\xFC", "g2"], song: ["bir \u015Fark\u0131 ekledi", "g3"], audio: ["bir ses kayd\u0131 b\u0131rakt\u0131", "g5"] };
+  function activity() {
+    const A = [];
+    for (const e of S.entries) {
+      if (!e.at || !isKey(e.date)) continue;
+      const [v, g] = VERB[e.kind] || ["bir \u015Fey ekledi", "g1"];
+      A.push({
+        id: "e" + e.id,
+        by: e.by,
+        at: e.at,
+        verb: v,
+        g,
+        img: e.kind === "photo" ? e.assetId : null,
+        emoji: { note: "\u270D\uFE0F", song: "\u{1F3B5}", audio: "\u{1F399}\uFE0F" }[e.kind] || "\u2665",
+        detail: (e.kind === "note" ? (e.text || "").slice(0, 70) : e.kind === "song" ? e.text || "" : "") || fmtShort(e.date),
+        go: () => openDay(e.date)
+      });
+    }
+    for (const l of S.letters) {
+      if (!l.at) continue;
+      const mine = l.by && l.by === S.me;
+      A.push({
+        id: "l" + l.id,
+        by: l.by,
+        at: l.at,
+        verb: mine ? "bir mektup yazd\u0131" : isLocked(l) ? "sana m\xFCh\xFCrl\xFC bir mektup yazd\u0131" : "sana bir mektup yazd\u0131",
+        g: "g1",
+        emoji: "\u{1F48C}",
+        detail: l.title || "",
+        go: () => {
+          [...OV].forEach(hideOv);
+          S.letterSel = l.id;
+          setView("letters");
+          renderLetters();
+        }
+      });
+    }
+    for (const g of S.goals) {
+      if (g.at) A.push({ id: "g" + g.id, by: g.by, at: g.at, verb: "yeni bir hedef ekledi", g: "g4", emoji: "\u{1F3AF}", detail: g.title || "", go: () => {
+        [...OV].forEach(hideOv);
+        setView("goals");
+      } });
+      if (g.done && g.doneAt) A.push({ id: "gd" + g.id + "-" + g.doneAt, by: g.doneBy, at: g.doneAt, verb: "bir hedefi tamamlad\u0131", g: "g4", emoji: "\u{1F389}", detail: g.title || "", go: () => {
+        [...OV].forEach(hideOv);
+        setView("goals");
+      } });
+    }
+    return A.sort((a, b) => b.at - a.at);
+  }
+  const fromOther = (a) => a.by && a.by !== S.me;
+  let KNOWN = null, PINGQ = [], pingT = null;
+  function lastSeen() {
+    const v = +LS.get("biz-lastseen");
+    return isFinite(v) && v > 0 ? v : 0;
+  }
+  function renderActivity() {
+    if (!S.loadedAll) return;
+    const A = activity();
+    if (!lastSeen()) LS.set("biz-lastseen", String(Date.now()));
+    if (KNOWN === null) {
+      KNOWN = new Set(A.map((a) => a.id));
+      const unread = A.filter((a) => fromOther(a) && a.at > lastSeen());
+      if (unread.length && !$("#app").hidden) setTimeout(() => showPing(unread.length === 1 ? unread[0] : { summary: unread.length, by: unread[0].by, img: unread[0].img, emoji: "\u2665", g: "g1" }), 800);
+    } else {
+      for (const a of A) if (!KNOWN.has(a.id)) {
+        KNOWN.add(a.id);
+        if (fromOther(a)) PINGQ.push(a);
+      }
+      if (PINGQ.length && $("#ping").hidden) showPing(PINGQ.shift());
+    }
+    const n = A.filter((a) => fromOther(a) && a.at > lastSeen()).length;
+    $("#badge").hidden = !n;
+    $("#badge").textContent = n > 9 ? "9+" : String(n);
+    $("#bell").setAttribute("aria-label", n ? "Bildirimler, ".concat(n, " yeni") : "Bildirimler");
+    if (!$("#notifSheet").hidden) renderNotifs();
+  }
+  function faceOf(a) {
+    return el("span", { class: "face " + (a.g || "g1") }, a.img ? el("img", { src: B(a.img), alt: "" }) : a.emoji || "\u2665");
+  }
+  function showPing(a) {
+    const w = who(a.by).name || "Sevgilin";
+    $("#ping").replaceChildren(faceOf(a), el(
+      "div",
+      { class: "grow" },
+      a.summary ? [el("b", { text: "Sen yokken ".concat(a.summary, " yeni \u015Fey eklendi") }), el("div", { class: "d", text: "G\xF6rmek i\xE7in dokun \u2665" })] : [el("div", null, el("b", { text: w }), " ", a.verb), el("div", { class: "d", text: a.detail || "" })]
+    ));
+    $("#ping").onclick = () => {
+      $("#ping").hidden = true;
+      clearTimeout(pingT);
+      if (a.summary) openNotifs();
+      else {
+        markSeen();
+        a.go();
+      }
+    };
+    $("#ping").hidden = false;
+    clearTimeout(pingT);
+    pingT = setTimeout(() => {
+      $("#ping").hidden = true;
+      if (PINGQ.length) setTimeout(() => showPing(PINGQ.shift()), 400);
+    }, 6e3);
+  }
+  function markSeen() {
+    LS.set("biz-lastseen", String(Date.now()));
+    schedule();
+  }
+  let notifCut = 0;
+  function openNotifs() {
+    notifCut = lastSeen();
+    showOv("#notifSheet");
+    $("#notifSheet").scrollTop = 0;
+    MEMO.delete($("#notifList"));
+    renderNotifs();
+    markSeen();
+  }
+  function renderNotifs() {
+    const A = activity().slice(0, 60);
+    paint($("#notifList"), JSON.stringify([A.map((a) => a.id), notifCut, S.pv]), () => A.length ? A.map((a) => {
+      const w = who(a.by).name, isNew = fromOther(a) && a.at > notifCut;
+      const ago = Math.round((Date.now() - a.at) / 6e4);
+      const when = ago < 1 ? "\u015Fimdi" : ago < 60 ? "".concat(ago, " dk \xF6nce") : ago < 1440 ? "".concat(Math.round(ago / 60), " saat \xF6nce") : new Date(a.at).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
+      return el(
+        "button",
+        { class: "nitem", type: "button", onclick: () => a.go() },
+        faceOf(a),
+        el("div", { class: "grow" }, el("div", null, w ? el("b", { text: w }) : null, w ? " " : "", a.verb), el("div", { class: "d", text: [a.detail, when].filter(Boolean).join(" \xB7 ") })),
+        isNew ? el("span", { class: "nd", "aria-label": "yeni" }) : null
+      );
+    }) : el("div", { class: "empty", text: "Hen\xFCz bir hareket yok. \u0130lk an\u0131y\u0131 sen ekle \u2665" }));
+  }
+  const OV = [];
+  function showOv(sel) {
+    const e = $(sel);
+    const i = OV.indexOf(sel);
+    if (i >= 0) OV.splice(i, 1);
+    OV.push(sel);
+    e.style.zIndex = 40 + OV.length;
+    e.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function hideOv(sel) {
+    const i = OV.indexOf(sel);
+    if (i >= 0) OV.splice(i, 1);
+    $(sel).hidden = true;
+    if (sel === "#sheet") S.open = null;
+    if (sel === "#listSheet") S.list = null;
+    if (!OV.length) document.body.style.overflow = "";
+  }
+  async function hashPin(p) {
+    const data = new TextEncoder().encode("bizim-takvim:" + p);
+    try {
+      const h = await crypto.subtle.digest("SHA-256", data);
+      return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    } catch (e) {
+      let h = 5381;
+      for (const c of data) h = (h << 5) + h + c | 0;
+      return "f" + (h >>> 0).toString(16);
+    }
+  }
+  function gate() {
+    if (!S.ready) return;
+    const ph = S.settings.pinHash, ok = !ph || S.unlocked === ph;
+    $("#loading").hidden = true;
+    $("#lock").hidden = ok;
+    $("#app").hidden = !ok;
+    if (!ok) {
+      [...OV].forEach(hideOv);
+      closePhoto();
+      setTimeout(() => $("#pinIn").focus(), 50);
+    }
+  }
+  function setView(v) {
+    S.view = v;
+    for (const id of ["cal", "letters", "goals", "settings"]) $("#v-" + id).hidden = id !== v;
+    document.querySelectorAll("nav.tabs button").forEach((b) => {
+      if (b.dataset.view === v) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+    window.scrollTo(0, 0);
+  }
+  function wire() {
+    document.querySelectorAll("[data-ic]").forEach((s) => s.replaceWith(ic(s.dataset.ic)));
+    document.querySelectorAll("[data-icb]").forEach((s) => s.append(ic(s.dataset.icb)));
+    $("#prevM").append(ic("left"));
+    $("#nextM").append(ic("right"));
+    for (const b of ["#sheetBack", "#listBack", "#composeBack", "#notifBack"]) $(b).append(ic("back"));
+    $("#bell").onclick = openNotifs;
+    $("#notifBack").onclick = () => hideOv("#notifSheet");
+    $("#sheetPrev").append(ic("left"));
+    $("#sheetNext").append(ic("right"));
+    $("#lbClose").append(ic("x"));
+    $("#lbDel").append(ic("trash"));
+    $("#lgSpecial").append(ic("heart"), "\xD6zel g\xFCnler");
+    $("#lgSpecial").querySelector("svg").style.cssText = "fill:currentColor;stroke:none";
+    $("#lgMs").append(ic("star"), "D\xF6n\xFCm noktalar\u0131");
+    for (const w of WD) $("#wdRow").append(el("div", { class: "wd", text: w }));
+    document.querySelectorAll("nav.tabs button").forEach((b) => b.onclick = () => setView(b.dataset.view));
+    $("#prevM").onclick = () => {
+      S.month.setMonth(S.month.getMonth() - 1);
+      renderCal();
+    };
+    $("#nextM").onclick = () => {
+      S.month.setMonth(S.month.getMonth() + 1);
+      renderCal();
+    };
+    $("#toToday").onclick = () => {
+      S.month = /* @__PURE__ */ new Date();
+      S.month.setDate(1);
+      renderCal();
+      openDay(todayKey());
+    };
+    $("#scSpecial").onclick = $("#lgSpecial").onclick = () => openList("special");
+    $("#scMs").onclick = $("#lgMs").onclick = () => openList("ms");
+    $("#listBack").onclick = () => hideOv("#listSheet");
+    $("#qPhoto").onclick = () => {
+      if (!S.assets) return toast("Foto\u011Fraf eklemek i\xE7in d\xFCzenleme izni gerekiyor.");
+      pick("img", (f) => dayPhotos(todayKey(), f));
+    };
+    $("#qAudio").onclick = () => {
+      if (!S.assets) return toast("Ses eklemek i\xE7in d\xFCzenleme izni gerekiyor.");
+      pick("rec", (f) => dayAudio(todayKey(), f));
+    };
+    $("#qNote").onclick = () => {
+      openDay(todayKey());
+      setTimeout(() => $("#noteText").focus(), 60);
+    };
+    {
+      let x0 = null, y0 = 0, moved = false;
+      const cv = $("#cover");
+      cv.addEventListener("pointerdown", (e) => {
+        x0 = e.clientX;
+        y0 = e.clientY;
+        moved = false;
+      });
+      cv.addEventListener("pointerup", (e) => {
+        if (x0 == null) return;
+        const dx = e.clientX - x0, dy = e.clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          moved = true;
+          goSlide(SL.i + (dx < 0 ? 1 : -1));
+        }
+      });
+      cv.addEventListener("pointercancel", () => {
+        x0 = null;
+      });
+      cv.addEventListener("click", (e) => {
+        if (moved) {
+          moved = false;
+          return;
+        }
+        const day = e.target.closest("[data-day]");
+        if (day) return openDay(day.dataset.day);
+        const dot = e.target.closest("[data-dot]");
+        if (dot) return goSlide(+dot.dataset.dot);
+        $("#coverMenu").hidden = false;
+      });
+      cv.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          $("#coverMenu").hidden = false;
+        } else if (e.key === "ArrowRight") goSlide(SL.i + 1);
+        else if (e.key === "ArrowLeft") goSlide(SL.i - 1);
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) clearTimeout(SL.t);
+        else goSlide(SL.i);
+      });
+    }
+    $("#cmNew").onclick = () => {
+      $("#coverMenu").hidden = true;
+      if (!S.assets) return toast("Kapak de\u011Fi\u015Ftirmek i\xE7in d\xFCzenleme izni gerekiyor.");
+      pick("img", newCover);
+    };
+    $("#cmEdit").onclick = () => {
+      $("#coverMenu").hidden = true;
+      setView("settings");
+    };
+    $("#cmClose").onclick = () => {
+      $("#coverMenu").hidden = true;
+    };
+    $("#sheetBack").onclick = () => hideOv("#sheet");
+    $("#sheetPrev").onclick = () => openDay(addDays(S.open, -1));
+    $("#sheetNext").onclick = () => openDay(addDays(S.open, 1));
+    $("#dTitle").onchange = (e) => saveDay(S.open, { title: e.target.value.trim() });
+    $("#dPlace").onchange = (e) => saveDay(S.open, { place: e.target.value.trim() });
+    $("#dSpecial").onchange = (e) => {
+      var _a;
+      return saveDay(S.open, { special: e.target.checked || null, yearly: e.target.checked ? ((_a = S.days[S.open]) == null ? void 0 : _a.yearly) || null : null });
+    };
+    $("#dYearly").onchange = (e) => saveDay(S.open, { yearly: e.target.checked || null });
+    $("#audRec").onclick = () => {
+      const k = S.open;
+      pick("rec", (f) => dayAudio(k, f));
+    };
+    $("#audPick").onclick = () => {
+      const k = S.open;
+      pick("aud", (f) => dayAudio(k, f));
+    };
+    $("#noteAdd").onclick = async () => {
+      const t = $("#noteText").value.trim();
+      if (!t) return $("#noteText").focus();
+      const b = $("#noteAdd");
+      b.disabled = true;
+      if (await addTo("entries", { date: S.open, kind: "note", text: t })) $("#noteText").value = "";
+      b.disabled = false;
+    };
+    $("#songAdd").onclick = async () => {
+      const u = $("#songUrl").value.trim();
+      if (!/^https:\/\/([a-z0-9-]+\.)*spotify\.(com|link)\//i.test(u)) {
+        toast("Ge\xE7erli bir Spotify linki yap\u0131\u015Ft\u0131r.");
+        return $("#songUrl").focus();
+      }
+      if (await addTo("entries", { date: S.open, kind: "song", url: u, text: $("#songName").value.trim() })) {
+        $("#songUrl").value = "";
+        $("#songName").value = "";
+      }
+    };
+    $("#lbClose").onclick = closePhoto;
+    $("#lbDel").onclick = async () => {
+      const p = lbItem;
+      if (!p) return;
+      if (!await ask("Bu foto\u011Fraf kal\u0131c\u0131 olarak silinsin mi?")) return;
+      closePhoto();
+      await del("entries", p.id);
+      if (S.assets && p.assetId && !coverIds().includes(p.assetId)) S.assets.delete(p.assetId).catch(() => {
+      });
+    };
+    $("#sClose").append(ic("x"));
+    $("#sClose").onclick = closeStory;
+    {
+      const stg = $("#sstage");
+      stg.addEventListener("pointerdown", (e) => {
+        SV.down = Date.now();
+        SV.x = e.clientX;
+        pauseStory();
+      });
+      stg.addEventListener("pointerup", (e) => {
+        if (!SV.down) return;
+        const held = Date.now() - SV.down;
+        SV.down = 0;
+        if (held < 250) {
+          const r = stg.getBoundingClientRect();
+          showStory(SV.i + (e.clientX - r.left < r.width / 3 ? -1 : 1));
+        } else resumeStory();
+      });
+      stg.addEventListener("pointercancel", () => {
+        SV.down = 0;
+        resumeStory();
+      });
+      stg.addEventListener("contextmenu", (e) => e.preventDefault());
+    }
+    document.addEventListener("keydown", (e) => {
+      if (!$("#story").hidden) {
+        if (e.key === "Escape") closeStory();
+        else if (e.key === "ArrowRight") showStory(SV.i + 1);
+        else if (e.key === "ArrowLeft") showStory(SV.i - 1);
+        return;
+      }
+      if (e.key !== "Escape") return;
+      if (!$("#modal").hidden) return $("#modalNo").click();
+      if (!$("#coverMenu").hidden) return $("#coverMenu").hidden = true;
+      if (!$("#lightbox").hidden) return closePhoto();
+      if (OV.length) hideOv(OV[OV.length - 1]);
+    });
+    $("#newLetter").onclick = openCompose;
+    $("#composeBack").onclick = () => hideOv("#composeSheet");
+    $("#whenChips").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      C.when = b.dataset.when;
+      renderCompose();
+      if (C.when === "pick") $("#lOpen").focus();
+    };
+    $("#cAudRec").onclick = () => {
+      if (!S.assets) return toast("Ses eklemek i\xE7in d\xFCzenleme izni gerekiyor.");
+      pick("rec", composeAudio);
+    };
+    $("#cAudPick").onclick = () => {
+      if (!S.assets) return toast("Ses eklemek i\xE7in d\xFCzenleme izni gerekiyor.");
+      pick("aud", composeAudio);
+    };
+    $("#letterForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const title = $("#lTitle").value.trim(), body = $("#lBody").value.trim(), song = $("#lSong").value.trim();
+      if (!title || !body) return;
+      if (song && !/^https:\/\/([a-z0-9-]+\.)*spotify\.(com|link)\//i.test(song)) {
+        toast("Ge\xE7erli bir Spotify linki yap\u0131\u015Ft\u0131r.");
+        return $("#lSong").focus();
+      }
+      const t = todayKey();
+      let openOn = t;
+      if (C.when === "anniv") openOn = annivNext();
+      if (C.when === "pick") {
+        openOn = $("#lOpen").value;
+        if (!isKey(openOn) || openOn <= t) return toast("A\xE7\u0131l\u0131\u015F g\xFCn\xFC yar\u0131ndan sonra olmal\u0131.");
+      }
+      const data = { title, body, openOn, photos: C.photos, audios: C.audios };
+      if (song) {
+        data.songUrl = song;
+        data.songName = $("#lSongName").value.trim();
+      }
+      $("#lSubmit").disabled = true;
+      if (await addTo("letters", data)) {
+        hideOv("#composeSheet");
+        S.letterSel = null;
+        toast(openOn === t ? "Mektubun g\xF6nderildi \u2665" : "Mektup m\xFCh\xFCrlendi \u2665");
+      }
+      $("#lSubmit").disabled = false;
+    };
+    $("#goalForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const t = $("#gTitle").value.trim(), d = $("#gDue").value;
+      if (!t) return;
+      if (await addTo("goals", { title: t, done: false, due: isKey(d) ? d : null })) {
+        $("#gTitle").value = "";
+        $("#gDue").value = "";
+      }
+    };
+    $("#sStart").onchange = (e) => {
+      if (isKey(e.target.value)) {
+        saveSettings({ startDate: e.target.value });
+        toast("Tan\u0131\u015Fma tarihi kaydedildi");
+      }
+    };
+    $("#sMeet").onchange = (e) => {
+      if (e.target.value) saveSettings({ nextMeet: e.target.value });
+    };
+    $("#sMeetClear").onclick = () => {
+      saveSettings({ nextMeet: null });
+      $("#sMeet").value = "";
+    };
+    $("#sPinSave").onclick = async () => {
+      const p = $("#sPin").value.trim();
+      if (!/^\d{4,6}$/.test(p)) return toast("PIN 4\u20136 rakam olmal\u0131.");
+      const h = await hashPin(p);
+      S.unlocked = h;
+      LS.set("biz-unlock", h);
+      await saveSettings({ pinHash: h });
+      $("#sPin").value = "";
+      toast("PIN kaydedildi. Sevgiline de s\xF6yle \u2665");
+    };
+    $("#sPinOff").onclick = async () => {
+      if (await ask("PIN kald\u0131r\u0131ls\u0131n m\u0131? Sayfa a\xE7\u0131l\u0131rken art\u0131k sorulmayacak.", "Kald\u0131r")) {
+        await saveSettings({ pinHash: null });
+        toast("PIN kald\u0131r\u0131ld\u0131");
+      }
+    };
+    $("#sLockNow").onclick = () => {
+      S.unlocked = null;
+      LS.del("biz-unlock");
+      gate();
+    };
+    $("#lockForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const h = await hashPin($("#pinIn").value.trim());
+      if (h === S.settings.pinHash) {
+        S.unlocked = h;
+        LS.set("biz-unlock", h);
+        $("#pinIn").value = "";
+        $("#pinErr").hidden = true;
+        gate();
+      } else {
+        $("#pinErr").hidden = false;
+        const f = $("#lockForm");
+        f.classList.remove("shake");
+        void f.offsetWidth;
+        f.classList.add("shake");
+        $("#pinIn").select();
+      }
+    };
+    let lastDay = todayKey();
+    setInterval(() => {
+      renderCountdown();
+      const t = todayKey();
+      if (t !== lastDay) {
+        lastDay = t;
+        schedule();
+      }
+    }, 1e3);
+  }
+  async function init() {
+    wire();
+    renderAll();
+    const use = (n) => {
+      var _a;
+      return ((_a = window.claude) == null ? void 0 : _a.use) ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+    };
+    const [db, assets, user] = await Promise.all([use("db"), use("assets"), use("user")]);
+    S.db = db;
+    S.assets = assets;
+    S.user = user;
+    if (user) {
+      try {
+        S.me = await user.id();
+      } catch (e) {
+      }
+    }
+    if (!db) {
+      S.ready = true;
+      gate();
+      const n = $("#notice");
+      n.hidden = false;
+      n.textContent = "Kay\u0131tl\u0131 an\u0131lara \u015Fu an ula\u015F\u0131lam\u0131yor. Sayfay\u0131 Claude\u2019a giri\u015F yapm\u0131\u015F olarak a\xE7t\u0131\u011F\u0131ndan emin ol.";
+      renderAll();
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (!S.ready) {
+        S.ready = true;
+        gate();
+      }
+      const n = $("#notice");
+      n.hidden = false;
+      n.textContent = "Veriler hen\xFCz y\xFCklenemedi; g\xF6rd\xFCklerin g\xFCncel olmayabilir.";
+    }, 1e4);
+    const settled = () => {
+      clearTimeout(timer);
+      $("#notice").hidden = true;
+    };
+    const fail = (e) => {
+      if (e && e.code === "revoked") return;
+      toast("Ba\u011Flant\u0131 koptu, sayfay\u0131 yenile.");
+    };
+    db.doc("settings/main").onSnapshot((s) => {
+      S.settings = s.exists ? { ...s.data() } : {};
+      S.ready = true;
+      if (!s.metadata.fromCache) settled();
+      gate();
+      schedule();
+    }, (e) => {
+      settled();
+      S.ready = true;
+      gate();
+      fail(e);
+    });
+    db.collection("days").onSnapshot((q2) => {
+      const o = {};
+      q2.docs.forEach((d) => o[d.id] = { ...d.data() });
+      S.days = o;
+      schedule();
+    }, fail);
+    const got = {};
+    const list = (col, key) => db.collection(col).orderBy("at").onSnapshot((q2) => {
+      S[key] = q2.docs.map((d) => ({ id: d.id, ...d.data() }));
+      if (!q2.metadata.fromCache) {
+        got[col] = 1;
+        S.loadedAll = !!(got.entries && got.letters && got.goals);
+      }
+      schedule();
+    }, fail);
+    list("entries", "entries");
+    list("letters", "letters");
+    list("goals", "goals");
+  }
+  init();
+})();
+</script>
+</body>
+</html>
