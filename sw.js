@@ -1,5 +1,5 @@
 /* Bizim Takvim — telefonda saklama + otomatik güncelleme */
-const C='biz-v4';
+const C='biz-v5';
 const SCOPE=self.registration.scope;
 const PAGE=SCOPE; // ./
 const SHELL=['manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
@@ -45,5 +45,21 @@ self.addEventListener('fetch',e=>{
     const net=fetch(req).then(r=>{ if(r&&(r.ok||r.type==='opaque')) c.put(req,r.clone()); return r; });
     if(hit){ e.waitUntil(net.catch(()=>{})); return hit; }
     return net;
+  }));
+});
+
+/* ---- telefon bildirimleri ---- */
+self.addEventListener('push',e=>{
+  let d={};
+  try{ d=e.data?e.data.json():{}; }catch(x){ d={title:'Bizim Takvim',body:e.data?e.data.text():''}; }
+  const opt={body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',data:{url:SCOPE},vibrate:[80,40,80]};
+  if(d.tag){ opt.tag=d.tag; opt.renotify=true; }
+  e.waitUntil(self.registration.showNotification(d.title||'Bizim Takvim',opt));
+});
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{
+    for(const c of cs){ if(c.url.startsWith(SCOPE)&&'focus' in c) return c.focus(); }
+    return self.clients.openWindow(SCOPE);
   }));
 });

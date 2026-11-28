@@ -37,6 +37,9 @@ img{max-width:100%}
 .gate{position:fixed;inset:0;z-index:200;background:var(--bg);padding:0 16px}
 .gate .field{text-align:center}
 .updpill{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:120;border:0;border-radius:999px;padding:9px 16px;background:var(--ink);color:#fff;font:800 13px var(--body);box-shadow:0 10px 24px -10px rgba(60,10,40,.6)}
+.pushask{display:flex;gap:10px;align-items:center;margin-top:14px;background:var(--surface);border-radius:18px;padding:12px;box-shadow:0 1px 0 var(--line),0 10px 24px -18px rgba(200,51,106,.5)}
+.pushask .pi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--lilac-soft);font-size:20px;flex:none}
+.pushask .grow{flex:1;min-width:0}
 
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
 padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));
@@ -210,7 +213,8 @@ nav.tabs button[aria-current="page"]{color:var(--rose-deep);background:var(--ros
 .check.on{background:var(--rose);border-color:var(--rose)}
 .check svg{width:15px;height:15px}
 .item.done .t{text-decoration:line-through;color:var(--muted)}
-.by{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.by{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.by .byname{color:var(--ink);font-weight:800}
 .by img{width:18px;height:18px;border-radius:50%}
 .datebtn{border:0;background:transparent;padding:0;color:var(--rose-deep);font-size:12.5px;font-weight:800}
 
@@ -295,6 +299,15 @@ padding:env(safe-area-inset-top,0px) max(16px, env(safe-area-inset-right,0px)) c
 .song .sp{width:36px;height:36px;border-radius:50%;background:#1DB954;color:#0B0B0B;display:grid;place-items:center;flex:none}
 .song .sp svg,.songcard .sp svg{width:16px;height:16px}
 .song a{color:inherit;text-decoration:none;font-weight:800;overflow-wrap:anywhere}
+.song.tap{cursor:pointer}
+.song.tap:active{transform:scale(.98)}
+.song .st{font-weight:800;overflow-wrap:anywhere;line-height:1.25}
+.song .art{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;background:var(--rose-soft)}
+.spgo{display:inline-flex;align-items:center;gap:4px;flex:none;background:#1DB954;color:#0B0B0B;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:800}
+.spgo svg{width:13px;height:13px}
+.songcard .song{width:100%;background:rgba(255,255,255,.55)}
+.spfb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:98;width:min(420px,calc(100% - 32px));background:var(--ink);color:#fff;border-radius:18px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-weight:700;font-size:13.5px;box-shadow:0 14px 30px -14px rgba(60,10,40,.7)}
+.spfb a{flex:none;background:#1DB954;color:#0B0B0B;border-radius:999px;padding:8px 14px;font-weight:800;text-decoration:none}
 .song .grow{flex:1;min-width:0}
 .audio{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface);border-radius:16px;box-shadow:0 1px 0 var(--line);min-width:0}
 .audio .aic{width:36px;height:36px;border-radius:50%;background:var(--lilac);color:#fff;display:grid;place-items:center;flex:none}
@@ -430,6 +443,7 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
 <button type="button" class="q3" id="qNote"><span class="b" data-icb="pen"></span>Not</button>
 </div>
 <p class="qlabel">Bugüne ekle</p>
+<div class="pushask" id="pushAsk" hidden><span class="pi">🔔</span><div class="grow"><b>Bildirimler</b><div class="small" data-text></div></div><button class="btn small" type="button" data-push="on">Aç</button><button class="iconbtn" type="button" data-push="later" aria-label="Kapat">✕</button></div>
 
 <div class="stack" style="margin-top:18px">
 <div class="cdcard" id="cdCard"></div>
@@ -506,6 +520,11 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
 <label for="sMeet">Bir sonraki buluşma</label>
 <div class="row"><input class="field" id="sMeet" type="datetime-local"><button class="btn ghost small" type="button" id="sMeetClear">Temizle</button></div>
 </div>
+<div class="card setgrp" id="pushCard">
+<label>Bildirimler</label>
+<span class="small muted" data-info></span>
+<div class="row"><button class="btn small" type="button" data-push="on" hidden>Bildirimleri aç</button><button class="btn ghost small" type="button" data-push="test" hidden>Deneme bildirimi gönder</button></div>
+</div>
 <div class="card setgrp">
 <label>Bu telefondaki adın</label>
 <span class="small muted">Eklediğin her şey bu adla görünür. Değiştirmek ya da bu telefondan çıkış yapmak için aşağıya dokun; açılışta PIN tekrar sorulur.</span>
@@ -580,7 +599,7 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
 <div class="blkhead"><h3>Şarkılar</h3></div>
 <div class="list" id="dSongs"></div>
 <input class="field" id="songUrl" type="url" inputmode="url" placeholder="Spotify linki yapıştır">
-<input class="field" id="songName" placeholder="Şarkı adı (isteğe bağlı)" maxlength="100">
+<input class="field" id="songName" placeholder="Şarkı adı (boş bırakırsan otomatik)" maxlength="100">
 <div><button class="btn" type="button" id="songAdd">Şarkı ekle</button></div>
 <p class="hint">Spotify'da şarkıya uzun bas, <b>Paylaş → Bağlantıyı kopyala</b>.</p>
 </div>
@@ -630,7 +649,7 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
 <div class="blk" style="margin:0">
 <span class="lbl">Bu mektubun şarkısı</span>
 <input class="field" id="lSong" type="url" inputmode="url" placeholder="Spotify linki (isteğe bağlı)">
-<input class="field" id="lSongName" placeholder="Şarkı adı" maxlength="100">
+<input class="field" id="lSongName" placeholder="Şarkı adı (boş bırakırsan otomatik)" maxlength="100">
 </div>
 <div class="blk" style="margin:0">
 <span class="lbl">Ne zaman okunsun?</span>
@@ -679,10 +698,11 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
 </div>
 <div class="remind" id="remind" hidden role="status"></div>
 <button class="ping" id="ping" type="button" hidden aria-live="polite"></button>
+<div class="spfb" id="spotFallback" hidden role="status"><span style="flex:1">Spotify uygulaması açılmadı mı?</span><a id="spotFallbackLink" href="#" target="_blank" rel="noopener">Web’de aç</a></div>
 <div class="toast" id="toast" hidden></div>
 
 <script>(function(){function n(e){var t=document.getElementById("diag");t||(t=document.createElement("div"),t.id="diag",t.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:999;background:#3B1E2C;color:#fff;border-radius:16px;padding:12px 14px;font:600 13px/1.4 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)",(document.body||document.documentElement).appendChild(t)),t.innerHTML="";var o=document.createElement("div");o.textContent=e,t.appendChild(o);var r=document.createElement("button");r.textContent="Yenile",r.style.cssText="margin-top:8px;border:0;border-radius:999px;padding:8px 16px;background:#E0447A;color:#fff;font-weight:800",r.onclick=function(){try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(function(i){i.forEach(function(a){a.unregister()})})}catch{}setTimeout(function(){location.replace(location.pathname+"?r="+Date.now())},300)},t.appendChild(r)}window.__diag=n,window.addEventListener("error",function(e){e&&e.message&&!/getComputedStyle|ResizeObserver|Script error/.test(e.message)&&n("Bir hata oldu: "+e.message+" (bu ekran\u0131n foto\u011Fraf\u0131n\u0131 Claude'a g\xF6nder)")}),window.addEventListener("unhandledrejection",function(e){var t=e&&e.reason&&(e.reason.message||e.reason.code||String(e.reason));/Failed to fetch|NetworkError|Load failed|network/i.test(t||"")||n("Bir hata oldu: "+t+" (bu ekran\u0131n foto\u011Fraf\u0131n\u0131 Claude'a g\xF6nder)")}),setTimeout(function(){var e=document.getElementById("app");e&&e.hidden&&!document.querySelector(".gate")&&document.getElementById("lock").hidden&&n("Y\xFCklenemedi, internetini kontrol edip yenile.")},15e3)})();var P=[Element.prototype,DocumentFragment.prototype,Document.prototype];P.forEach(function(n){n.replaceChildren||(n.replaceChildren=function(){for(;this.lastChild;)this.removeChild(this.lastChild);this.append.apply(this,arguments)})}),Object.fromEntries||(Object.fromEntries=function(n){var e={};return Array.from(n).forEach(function(t){e[t[0]]=t[1]}),e}),Array.prototype.flat||(Array.prototype.flat=function(n){return n=n===void 0?1:n,n<1?this.slice():this.reduce(function(e,t){return e.concat(Array.isArray(t)?t.flat(n-1):t)},[])}),window.queueMicrotask||(window.queueMicrotask=function(n){Promise.resolve().then(n)});</script>
-<script>(()=>{const O="https://kozrpvhwciqlznewzsjt.supabase.co",p="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtvenJwdmh3Y2lxbHpuZXd6c2p0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MDg2MDUsImV4cCI6MjExMTI4NDYwNX0.iMr440-MsfMv7r7xveUnqfCM8RqsYE7XXFPODj-8Bdg",q="00000000000000000000000000c0be55";window.B=e=>e===q?"cover.jpg":O+"/storage/v1/object/public/media/"+encodeURIComponent(e);const x=e=>{try{return localStorage.getItem(e)}catch{return null}},j=(e,t)=>{try{localStorage.setItem(e,t)}catch{}},g=e=>{try{localStorage.removeItem(e)}catch{}};async function ee(e){const t=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("bizim-takvim:"+e));return Array.from(new Uint8Array(t)).map(n=>n.toString(16).padStart(2,"0")).join("")}const C=()=>{const e=new Uint8Array(16);return crypto.getRandomValues(e),Array.from(e).map(t=>t.toString(16).padStart(2,"0")).join("")};let l=x("biz-key"),c=x("biz-me");const b=e=>({apikey:p,Authorization:"Bearer "+p,"x-biz-key":e||l}),L=e=>Object.assign(b(e),{"Content-Type":"application/json"});async function u(e,t){const n=await fetch(O+e,t);if(!n.ok){let a="";try{a=(await n.text()).slice(0,200)}catch{}const o=new Error(a||"HTTP "+n.status);throw o.status=n.status,o}return n}async function Y(e){return await(await u("/rest/v1/rpc/biz_check",{method:"POST",headers:L(e),body:"{}"})).json()===!0}const m=["settings","days","entries","letters","goals"],s={},w={},v={},h={},f={},S={};m.forEach(e=>{s[e]=new Map,h[e]=[]});function W(){try{const e=[];m.forEach(t=>s[t].forEach((n,a)=>e.push([t,a,n]))),j("biz-cache",JSON.stringify({t:Date.now(),rows:e}))}catch{}}let X=null;const H=()=>{clearTimeout(X),X=setTimeout(W,400)};if(l&&c)try{const e=JSON.parse(x("biz-cache")||"null");e&&Array.isArray(e.rows)&&(e.rows.forEach(t=>{s[t[0]]&&s[t[0]].set(t[1],t[2])}),m.forEach(t=>{w[t]=!0}))}catch{}const te=(e,t)=>{if(e==="settings"&&t){const n=Object.assign({},t);return delete n.pinHash,n}return t},E=(e,t,n)=>({id:t,exists:n!==void 0,data:()=>te(e,n),metadata:{fromCache:!v[e],hasPendingWrites:!1}});function F(e,t){let n=Array.from(s[e].entries()).map(a=>E(e,a[0],a[1]));t.order&&n.sort((a,o)=>((a.data()||{})[t.order]==null?1/0:(a.data()||{})[t.order])-((o.data()||{})[t.order]==null?1/0:(o.data()||{})[t.order])),t.cb({docs:n,size:n.length,empty:!n.length,metadata:{fromCache:!v[e],hasPendingWrites:!1},docChanges:()=>[]})}function T(e){h[e].forEach(t=>F(e,t)),Object.keys(f).forEach(t=>{const n=t.indexOf("/");if(t.slice(0,n)===e){const a=t.slice(n+1);f[t].forEach(o=>o(E(e,a,s[e].get(a))))}})}let y=null;function d(){return y||(y=(async()=>{const t=await(await u("/rest/v1/biz?select=col,id,data&limit=10000",{headers:b(),cache:"no-store"})).json(),n={};m.forEach(a=>n[a]=[]),t.forEach(a=>{n[a.col]&&n[a.col].push([a.id,a.data])}),m.forEach(a=>{const o=JSON.stringify(n[a]),r=!v[a];v[a]=!0,w[a]=!0,(r||S[a]!==o)&&(S[a]=o,s[a]=new Map(n[a]),T(a))}),W()})().finally(()=>{y=null}),y)}const V=e=>({code:e&&e.status===413?"too_large":"unavailable",message:e&&e.message||"hata"});async function J(e,t,n){s[e].set(t,n),S[e]=null,T(e),H();try{await u("/rest/v1/biz?on_conflict=col,id",{method:"POST",headers:Object.assign(L(),{Prefer:"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify({col:e,id:t,data:n,at:Date.now()})})}catch(a){throw d().catch(()=>{}),V(a)}G(e)}async function ne(e,t){s[e].delete(t),S[e]=null,T(e),H();try{await u("/rest/v1/biz?col=eq."+encodeURIComponent(e)+"&id=eq."+encodeURIComponent(t),{method:"DELETE",headers:b()})}catch(n){throw d().catch(()=>{}),V(n)}G(e)}const N=e=>JSON.parse(JSON.stringify(e));function M(e){const t=e.indexOf("/"),n=e.slice(0,t),a=e.slice(t+1);return{id:a,path:e,get:async()=>E(n,a,s[n].get(a)),set:o=>J(n,a,N(o)),update:async o=>{const r=s[n].get(a);if(r===void 0)throw{code:"invalid_argument",message:"yok"};return J(n,a,N(Object.assign({},r,o)))},delete:()=>ne(n,a),onSnapshot(o){return(f[e]=f[e]||[]).push(o),w[n]&&o(E(n,a,s[n].get(a))),()=>{f[e]=f[e].filter(r=>r!==o)}}}}function Z(e,t,n){const a={cb:t,order:n};return h[e].push(a),w[e]&&F(e,a),()=>{h[e]=h[e].filter(o=>o!==a)}}function ae(e){return{path:e,orderBy:t=>({onSnapshot:n=>Z(e,n,t)}),onSnapshot:t=>Z(e,t,null),doc:t=>M(e+"/"+(t||C())),add:async t=>{const n=C();return await J(e,n,N(t)),M(e+"/"+n)}}}const oe={doc:M,collection:ae},re={async upload(e,t){t=t||{};const n=C();try{await u("/storage/v1/object/media/"+n,{method:"POST",headers:Object.assign(b(),{"Content-Type":t.type||e.type||"application/octet-stream","cache-control":"max-age=31536000","x-upsert":"false"}),body:e})}catch(a){throw{code:/size|large|exceed|413/i.test(a.message||"")||a.status===413?"too_large":"upstream_error",message:a.message}}return{id:n,url:B(n),sizeBytes:e.size,contentType:t.type}},async delete(e){if(e===q)return{deleted:!1};try{return await u("/storage/v1/object/media",{method:"DELETE",headers:L(),body:JSON.stringify({prefixes:[e]})}),{deleted:!0}}catch{return{deleted:!1}}},async list(){return{assets:[],usage:{files:0,bytes:0,maxFiles:0,maxBytes:0}}}},se={id:async()=>c,isOwner:async()=>!0,canEdit:async()=>!0,can:async()=>!0,me:async()=>({id:c,name:c,avatarUrl:"",color:"",email:null,isOwner:!0,canEdit:!0}),profiles:async e=>{const t={};return[].concat(e).forEach(n=>{t[n]={id:n,name:n,avatarUrl:"",color:"",email:null,isMe:n===c,guest:!1,roles:null}}),t}};let i=null,_=0,k=null,A=null,K=0,z=null;function U(e){try{i&&i.readyState===1&&i.send(JSON.stringify(e))}catch{}}function I(){if(!(!l||i&&i.readyState<2)){z="realtime:biz-"+l.slice(0,24);try{i=new WebSocket(O.replace(/^http/,"ws")+"/realtime/v1/websocket?apikey="+p+"&vsn=1.0.0")}catch{return}i.onopen=()=>{K=0,k=String(++_),U({topic:z,event:"phx_join",payload:{config:{broadcast:{self:!1,ack:!1},presence:{key:""},postgres_changes:[],private:!1},access_token:p},ref:k,join_ref:k}),clearInterval(A),A=setInterval(()=>U({topic:"phoenix",event:"heartbeat",payload:{},ref:String(++_)}),25e3)},i.onmessage=e=>{let t;try{t=JSON.parse(e.data)}catch{return}t&&t.topic===z&&t.event==="broadcast"&&t.payload&&t.payload.event==="chg"&&d().catch(()=>{})},i.onclose=()=>{clearInterval(A),i=null,document.hidden||setTimeout(I,Math.min(3e4,1500*Math.pow(2,K++)))},i.onerror=()=>{try{i.close()}catch{}}}}function G(e){U({topic:z,event:"broadcast",payload:{type:"broadcast",event:"chg",payload:{col:e}},ref:String(++_),join_ref:k})}function ie(e){const t=document.createElement("div");t.className="screen gate";const n=document.createElement("form");n.className="lockbox",n.innerHTML='<div class="mark">biz<i>.</i></div><p class="sub" style="margin:0">bizim k\xFC\xE7\xFCk d\xFCnyam\u0131z</p><input class="field" name="who" placeholder="Ad\u0131n (\xF6r. Kadir)" maxlength="30" autocomplete="nickname" style="text-align:center;font-weight:800"><input class="pin" name="pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" aria-label="PIN kodu" autocomplete="off"><button class="btn" type="submit" style="width:100%">A\xE7</button><p class="small" data-err style="color:var(--danger);margin:0" hidden></p>',t.append(n),document.body.append(t);const a=n.elements.who,o=n.querySelector("[data-err]"),r=n.querySelector("button");c&&(a.value=c);const $=D=>{o.textContent=D,o.hidden=!1,n.classList.remove("shake"),n.offsetWidth,n.classList.add("shake")};n.onsubmit=async D=>{D.preventDefault();const P=a.value.trim();if(!P)return a.focus();o.hidden=!0,r.disabled=!0,r.textContent="A\xE7\u0131l\u0131yor\u2026";const R=await ee(n.elements.pin.value.trim());try{if(!await Y(R))return r.disabled=!1,r.textContent="A\xE7",$("PIN yanl\u0131\u015F, tekrar dene.");l=R,c=P,j("biz-key",R),j("biz-me",P),t.remove(),e()}catch{r.disabled=!1,r.textContent="A\xE7",$("Ba\u011Flant\u0131 kurulamad\u0131, internetini kontrol et.")}},setTimeout(()=>(c?n.elements.pin:a).focus(),60)}const ce=new Promise(e=>{if(l&&c){e(),setTimeout(()=>{Y(l).then(n=>{n||(g("biz-key"),g("biz-cache"),location.reload())}).catch(()=>{})},2500);return}const t=()=>ie(e);document.readyState==="loading"?document.addEventListener("DOMContentLoaded",t):t()});let Q=!1;function le(){Q||(Q=!0,d().catch(()=>{}),setTimeout(I,800),setInterval(()=>{document.hidden||d().catch(()=>{})},3e4),document.addEventListener("visibilitychange",()=>{document.hidden||(d().catch(()=>{}),I())}),window.addEventListener("online",()=>{d().catch(()=>{}),I()}))}if(window.claude={use:async e=>(await ce,le(),{db:oe,assets:re,user:se}[e]||null)},window.__bizMe=()=>c,window.__bizLogout=()=>{g("biz-key"),g("biz-cache"),location.reload()},"serviceWorker"in navigator){let e=!1;const t=Date.now();["pointerdown","keydown"].forEach(n=>addEventListener(n,()=>{e=!0},{once:!0,capture:!0})),navigator.serviceWorker.addEventListener("message",n=>{if(!n.data||n.data.type!=="biz-update")return;let a=!1;try{a=sessionStorage.getItem("biz-upd")==="1",sessionStorage.setItem("biz-upd","1")}catch{}if(!a&&!e&&Date.now()-t<1e4)location.reload();else{const o=document.createElement("button");o.type="button",o.className="updpill",o.textContent="\u2728 Yeni s\xFCr\xFCm haz\u0131r \xB7 Yenile",o.onclick=()=>location.reload(),document.body.append(o)}}),addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").then(n=>{document.addEventListener("visibilitychange",()=>{document.hidden||n.update().catch(()=>{})})}).catch(()=>{})})}})();</script>
+<script>(()=>{const L="https://kozrpvhwciqlznewzsjt.supabase.co",S="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtvenJwdmh3Y2lxbHpuZXd6c2p0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MDg2MDUsImV4cCI6MjExMTI4NDYwNX0.iMr440-MsfMv7r7xveUnqfCM8RqsYE7XXFPODj-8Bdg",F="00000000000000000000000000c0be55";window.B=e=>e===F?"cover.jpg":L+"/storage/v1/object/public/media/"+encodeURIComponent(e);const M=e=>{try{return localStorage.getItem(e)}catch{return null}},z=(e,t)=>{try{localStorage.setItem(e,t)}catch{}},E=e=>{try{localStorage.removeItem(e)}catch{}};async function K(e){const t=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("bizim-takvim:"+e));return Array.from(new Uint8Array(t)).map(n=>n.toString(16).padStart(2,"0")).join("")}const _=()=>{const e=new Uint8Array(16);return crypto.getRandomValues(e),Array.from(e).map(t=>t.toString(16).padStart(2,"0")).join("")};let d=M("biz-key"),r=M("biz-me");const I=e=>({apikey:S,Authorization:"Bearer "+S,"x-biz-key":e||d}),p=e=>Object.assign(I(e),{"Content-Type":"application/json"});async function l(e,t){const n=await fetch(L+e,t);if(!n.ok){let a="";try{a=(await n.text()).slice(0,200)}catch{}const i=new Error(a||"HTTP "+n.status);throw i.status=n.status,i}return n}async function V(e){return await(await l("/rest/v1/rpc/biz_check",{method:"POST",headers:p(e),body:"{}"})).json()===!0}const b=["settings","days","entries","letters","goals"],s={},O={},x={},k={},m={},T={};b.forEach(e=>{s[e]=new Map,k[e]=[]});function Z(){try{const e=[];b.forEach(t=>s[t].forEach((n,a)=>e.push([t,a,n]))),z("biz-cache",JSON.stringify({t:Date.now(),rows:e}))}catch{}}let Q=null;const G=()=>{clearTimeout(Q),Q=setTimeout(Z,400)};if(d&&r)try{const e=JSON.parse(M("biz-cache")||"null");e&&Array.isArray(e.rows)&&(e.rows.forEach(t=>{s[t[0]]&&s[t[0]].set(t[1],t[2])}),b.forEach(t=>{O[t]=!0}))}catch{}const ye=(e,t)=>{if(e==="settings"&&t){const n=Object.assign({},t);return delete n.pinHash,n}return t},C=(e,t,n)=>({id:t,exists:n!==void 0,data:()=>ye(e,n),metadata:{fromCache:!x[e],hasPendingWrites:!1}});function $(e,t){let n=Array.from(s[e].entries()).map(a=>C(e,a[0],a[1]));t.order&&n.sort((a,i)=>((a.data()||{})[t.order]==null?1/0:(a.data()||{})[t.order])-((i.data()||{})[t.order]==null?1/0:(i.data()||{})[t.order])),t.cb({docs:n,size:n.length,empty:!n.length,metadata:{fromCache:!x[e],hasPendingWrites:!1},docChanges:()=>[]})}function D(e){k[e].forEach(t=>$(e,t)),Object.keys(m).forEach(t=>{const n=t.indexOf("/");if(t.slice(0,n)===e){const a=t.slice(n+1);m[t].forEach(i=>i(C(e,a,s[e].get(a))))}})}let w=null;function u(){return w||(w=(async()=>{const t=await(await l("/rest/v1/biz?select=col,id,data&col=neq.push&limit=10000",{headers:I(),cache:"no-store"})).json(),n={};b.forEach(a=>n[a]=[]),t.forEach(a=>{n[a.col]&&n[a.col].push([a.id,a.data])}),b.forEach(a=>{const i=JSON.stringify(n[a]),o=!x[a];x[a]=!0,O[a]=!0,(o||T[a]!==i)&&(T[a]=i,s[a]=new Map(n[a]),D(a))}),Z()})().finally(()=>{w=null}),w)}const ee=e=>({code:e&&e.status===413?"too_large":"unavailable",message:e&&e.message||"hata"});async function J(e,t,n){s[e].set(t,n),T[e]=null,D(e),G();try{await l("/rest/v1/biz?on_conflict=col,id",{method:"POST",headers:Object.assign(p(),{Prefer:"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify({col:e,id:t,data:n,at:Date.now()})})}catch(a){throw u().catch(()=>{}),ee(a)}ae(e)}async function he(e,t){s[e].delete(t),T[e]=null,D(e),G();try{await l("/rest/v1/biz?col=eq."+encodeURIComponent(e)+"&id=eq."+encodeURIComponent(t),{method:"DELETE",headers:I()})}catch(n){throw u().catch(()=>{}),ee(n)}ae(e)}const U=e=>JSON.parse(JSON.stringify(e));function q(e){const t=e.indexOf("/"),n=e.slice(0,t),a=e.slice(t+1);return{id:a,path:e,get:async()=>C(n,a,s[n].get(a)),set:i=>J(n,a,U(i)),update:async i=>{const o=s[n].get(a);if(o===void 0)throw{code:"invalid_argument",message:"yok"};return J(n,a,U(Object.assign({},o,i)))},delete:()=>he(n,a),onSnapshot(i){return(m[e]=m[e]||[]).push(i),O[n]&&i(C(n,a,s[n].get(a))),()=>{m[e]=m[e].filter(o=>o!==i)}}}}function te(e,t,n){const a={cb:t,order:n};return k[e].push(a),O[e]&&$(e,a),()=>{k[e]=k[e].filter(i=>i!==a)}}function ge(e){return{path:e,orderBy:t=>({onSnapshot:n=>te(e,n,t)}),onSnapshot:t=>te(e,t,null),doc:t=>q(e+"/"+(t||_())),add:async t=>{const n=_();return await J(e,n,U(t)),q(e+"/"+n)}}}const pe={doc:q,collection:ge},be={async upload(e,t){t=t||{};const n=_();try{await l("/storage/v1/object/media/"+n,{method:"POST",headers:Object.assign(I(),{"Content-Type":t.type||e.type||"application/octet-stream","cache-control":"max-age=31536000","x-upsert":"false"}),body:e})}catch(a){throw{code:/size|large|exceed|413/i.test(a.message||"")||a.status===413?"too_large":"upstream_error",message:a.message}}return{id:n,url:B(n),sizeBytes:e.size,contentType:t.type}},async delete(e){if(e===F)return{deleted:!1};try{return await l("/storage/v1/object/media",{method:"DELETE",headers:p(),body:JSON.stringify({prefixes:[e]})}),{deleted:!0}}catch{return{deleted:!1}}},async list(){return{assets:[],usage:{files:0,bytes:0,maxFiles:0,maxBytes:0}}}},ke={id:async()=>r,isOwner:async()=>!0,canEdit:async()=>!0,can:async()=>!0,me:async()=>({id:r,name:r,avatarUrl:"",color:"",email:null,isOwner:!0,canEdit:!0}),profiles:async e=>{const t={};return[].concat(e).forEach(n=>{t[n]={id:n,name:n,avatarUrl:"",color:"",email:null,isMe:n===r,guest:!1,roles:null}}),t}};let c=null,R=0,N=null,Y=null,ne=0,P=null;function W(e){try{c&&c.readyState===1&&c.send(JSON.stringify(e))}catch{}}function j(){if(!(!d||c&&c.readyState<2)){P="realtime:biz-"+d.slice(0,24);try{c=new WebSocket(L.replace(/^http/,"ws")+"/realtime/v1/websocket?apikey="+S+"&vsn=1.0.0")}catch{return}c.onopen=()=>{ne=0,N=String(++R),W({topic:P,event:"phx_join",payload:{config:{broadcast:{self:!1,ack:!1},presence:{key:""},postgres_changes:[],private:!1},access_token:S},ref:N,join_ref:N}),clearInterval(Y),Y=setInterval(()=>W({topic:"phoenix",event:"heartbeat",payload:{},ref:String(++R)}),25e3)},c.onmessage=e=>{let t;try{t=JSON.parse(e.data)}catch{return}t&&t.topic===P&&t.event==="broadcast"&&t.payload&&t.payload.event==="chg"&&u().catch(()=>{})},c.onclose=()=>{clearInterval(Y),c=null,document.hidden||setTimeout(j,Math.min(3e4,1500*Math.pow(2,ne++)))},c.onerror=()=>{try{c.close()}catch{}}}}function ae(e){W({topic:P,event:"broadcast",payload:{type:"broadcast",event:"chg",payload:{col:e}},ref:String(++R),join_ref:N})}function we(e){const t=document.createElement("div");t.className="screen gate";const n=document.createElement("form");n.className="lockbox",n.innerHTML='<div class="mark">biz<i>.</i></div><p class="sub" style="margin:0">bizim k\xFC\xE7\xFCk d\xFCnyam\u0131z</p><input class="field" name="who" placeholder="Ad\u0131n (\xF6r. Kadir)" maxlength="30" autocomplete="nickname" style="text-align:center;font-weight:800"><input class="pin" name="pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" aria-label="PIN kodu" autocomplete="off"><button class="btn" type="submit" style="width:100%">A\xE7</button><p class="small" data-err style="color:var(--danger);margin:0" hidden></p>',t.append(n),document.body.append(t);const a=n.elements.who,i=n.querySelector("[data-err]"),o=n.querySelector("button");r&&(a.value=r);const f=y=>{i.textContent=y,i.hidden=!1,n.classList.remove("shake"),n.offsetWidth,n.classList.add("shake")};n.onsubmit=async y=>{y.preventDefault();const h=a.value.trim();if(!h)return a.focus();i.hidden=!0,o.disabled=!0,o.textContent="A\xE7\u0131l\u0131yor\u2026";const g=await K(n.elements.pin.value.trim());try{if(!await V(g))return o.disabled=!1,o.textContent="A\xE7",f("PIN yanl\u0131\u015F, tekrar dene.");d=g,r=h,z("biz-key",g),z("biz-me",h),t.remove(),e()}catch{o.disabled=!1,o.textContent="A\xE7",f("Ba\u011Flant\u0131 kurulamad\u0131, internetini kontrol et.")}},setTimeout(()=>(r?n.elements.pin:a).focus(),60)}const ie=new Promise(e=>{if(d&&r){e(),setTimeout(()=>{V(d).then(n=>{n||(E("biz-key"),E("biz-cache"),location.reload())}).catch(()=>{})},2500);return}const t=()=>we(e);document.readyState==="loading"?document.addEventListener("DOMContentLoaded",t):t()});let oe=!1;function ve(){oe||(oe=!0,u().catch(()=>{}),setTimeout(j,800),setInterval(()=>{document.hidden||u().catch(()=>{})},3e4),document.addEventListener("visibilitychange",()=>{document.hidden||(u().catch(()=>{}),j())}),window.addEventListener("online",()=>{u().catch(()=>{}),j()}))}window.claude={use:async e=>(await ie,ve(),{db:pe,assets:be,user:ke}[e]||null)},window.__bizMe=()=>r,window.__bizLogout=()=>{E("biz-key"),E("biz-cache"),location.reload()};const Se="BDblkd3vAzQ-wfT4Nk4TckMZJ-gCWz3yIkYN5nH1Ynir4SErSp-aJs8xDfPm_BAI3fXQXPfIXmWibMY7-pt0bUI",re=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1,se=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===!0}catch{return!1}},X=()=>"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;function ze(e){const t="=".repeat((4-e.length%4)%4),n=atob((e+t).replace(/-/g,"+").replace(/_/g,"/")),a=new Uint8Array(n.length);for(let i=0;i<n.length;i++)a[i]=n.charCodeAt(i);return a}function v(){return X()?Notification.permission==="denied"?"denied":Notification.permission==="granted"?"on":"off":re&&!se()?"ios-home":"unsupported"}async function Ee(e){const t=e.toJSON(),n=(await K("push:"+t.endpoint)).slice(0,32);await l("/rest/v1/biz?on_conflict=col,id",{method:"POST",headers:Object.assign(p(),{Prefer:"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify({col:"push",id:n,data:{sub:t,me:r,ua:navigator.userAgent.slice(0,90),at:Date.now()},at:Date.now()})}),z("biz-push-me",r||"")}async function ce(){const e=await navigator.serviceWorker.ready;let t=await e.pushManager.getSubscription();return t||(t=await e.pushManager.subscribe({userVisibleOnly:!0,applicationServerKey:ze(Se)})),await Ee(t),t}async function le(){return!X()||await Notification.requestPermission()!=="granted"?v():(await ce(),"on")}async function H(e){return(await l("/functions/v1/notify",{method:"POST",headers:p(),body:JSON.stringify(Object.assign({by:r},e))})).json()}const de=e=>{try{const[t,n,a]=e.split("-").map(Number);return new Date(t,n-1,a).toLocaleDateString("tr-TR",{day:"numeric",month:"long"})}catch{return""}};function Ie(e,t){const n=r||"Sevgilin";if(e==="entries"){if(t.kind==="note")return{k:"note",title:n+" bir not d\xFC\u015Ft\xFC \u270D\uFE0F",body:String(t.text||"").slice(0,140)};if(t.kind==="photo")return{k:"photo",title:n+" bir foto\u011Fraf ekledi \u{1F4F7}",body:de(t.date)+" g\xFCn\xFCne"};if(t.kind==="song")return{k:"song",title:n+" bir \u015Fark\u0131 ekledi \u{1F3B5}",body:t.text||"Spotify\u2019da dinle"};if(t.kind==="audio")return{k:"audio",title:n+" bir ses kayd\u0131 b\u0131rakt\u0131 \u{1F399}\uFE0F",body:"Dinlemek i\xE7in dokun"}}if(e==="letters"){const a=new Date,i=a.getFullYear()+"-"+String(a.getMonth()+1).padStart(2,"0")+"-"+String(a.getDate()).padStart(2,"0"),o=t.openOn&&t.openOn>i;return{k:"letter",title:n+(o?" sana m\xFCh\xFCrl\xFC bir mektup yazd\u0131 \u{1F48C}":" sana bir mektup yazd\u0131 \u{1F48C}"),body:(t.title?"\u201C"+t.title+"\u201D":"")+(o?" \xB7 "+de(t.openOn)+" g\xFCn\xFC a\xE7\u0131lacak":"")}}return e==="goals"?{k:"goal",title:n+" yeni bir hedef ekledi \u{1F3AF}",body:t.title||""}:null}const ue=[];let fe=null;const me={photo:"foto\u011Fraf",note:"not",song:"\u015Fark\u0131",audio:"ses kayd\u0131",letter:"mektup",goal:"hedef"};function Oe(){const e=ue.splice(0);if(!e.length)return;let t=e[e.length-1];e.length>1&&(t=e.every(a=>a.k===e[0].k)?{title:(r||"Sevgilin")+" "+e.length+" "+me[e[0].k]+" ekledi \u2665",body:e[0].body}:{title:(r||"Sevgilin")+" "+e.length+" yeni \u015Fey ekledi \u2665",body:e.map(a=>me[a.k]).filter((a,i,o)=>o.indexOf(a)===i).join(", ")}),H({title:t.title,body:t.body,tag:"biz-"+Date.now()}).catch(()=>{})}window.__bizNotify=(e,t)=>{try{const n=Ie(e,t||{});if(!n)return;ue.push(n),clearTimeout(fe),fe=setTimeout(Oe,2500)}catch{}},window.__bizPush={state:v,enable:le,test:()=>H({test:!0,title:"Bildirimler \xE7al\u0131\u015F\u0131yor \u2728",body:"Sevgilin bir \u015Fey ekledi\u011Finde b\xF6yle haber verece\u011Fim.",tag:"biz-test"}),ios:re,standalone:se};function A(){const e=document.getElementById("pushCard");if(!e)return;const t=v(),n=e.querySelector("[data-info]"),a=e.querySelector('[data-push="on"]'),i=e.querySelector('[data-push="test"]'),o={on:"A\xE7\u0131k \u2713 Sevgilin bir \u015Fey ekledi\u011Finde telefonuna bildirim gelir, uygulama kapal\u0131 olsa bile.",off:"Kapal\u0131. Sevgilin not, foto\u011Fraf, \u015Fark\u0131 ya da mektup ekledi\u011Finde haberin olsun diye a\xE7.",denied:"Bildirimlere izin verilmemi\u015F. Telefonun Ayarlar \u2192 Bildirimler \u2192 Biz b\xF6l\xFCm\xFCnden izin verip bu sayfay\u0131 yenile.","ios-home":"iPhone\u2019da bildirim almak i\xE7in \xF6nce uygulamay\u0131 Ana Ekrana ekleyip oradaki \u201CBiz\u201D ikonundan a\xE7man gerekiyor (iOS 16.4 ve sonras\u0131).",unsupported:"Bu taray\u0131c\u0131 bildirimleri desteklemiyor. iPhone\u2019da Safari\u2019den, Android\u2019de Chrome\u2019dan a\xE7."};n&&(n.textContent=o[t]),a&&(a.hidden=t!=="off"),i&&(i.hidden=t!=="on");const f=document.getElementById("pushAsk");if(f){let y=!1;try{y=localStorage.getItem("biz-push-ask")==="no"}catch{}f.hidden=y||!(t==="off"||t==="ios-home");const h=f.querySelector("[data-text]"),g=f.querySelector('[data-push="on"]');h&&(h.textContent=t==="ios-home"?"Bildirim almak i\xE7in uygulamay\u0131 Ana Ekrana ekleyip oradan a\xE7.":"Sevgilin bir \u015Fey ekledi\u011Finde telefonuna bildirim gelsin mi?"),g&&(g.hidden=t!=="off")}}async function xe(e){e.disabled=!0;const t=e.textContent;e.textContent="A\xE7\u0131l\u0131yor\u2026";try{await le()}catch{const a=document.getElementById("toast");a&&(a.textContent="Bildirimler a\xE7\u0131lamad\u0131, tekrar dene.",a.hidden=!1,setTimeout(()=>a.hidden=!0,3e3))}if(e.disabled=!1,e.textContent=t,A(),v()==="on"){const n=document.getElementById("toast");n&&(n.textContent="Bildirimler a\xE7\u0131ld\u0131 \u2728",n.hidden=!1,setTimeout(()=>n.hidden=!0,3e3))}}if(document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-push]");if(!t)return;const n=t.getAttribute("data-push");if(n==="on")xe(t);else if(n==="test")t.disabled=!0,H({test:!0,title:"Bildirimler \xE7al\u0131\u015F\u0131yor \u2728",body:"Sevgilin bir \u015Fey ekledi\u011Finde b\xF6yle haber verece\u011Fim.",tag:"biz-test"}).then(a=>{const i=document.getElementById("toast");i&&(i.textContent=a&&a.sent?"Deneme bildirimi g\xF6nderildi":"Bu telefonda kay\u0131tl\u0131 bildirim bulunamad\u0131",i.hidden=!1,setTimeout(()=>i.hidden=!0,3e3))}).catch(()=>{}).finally(()=>{t.disabled=!1});else if(n==="later"){try{localStorage.setItem("biz-push-ask","no")}catch{}A()}}),ie.then(()=>{A(),document.addEventListener("visibilitychange",()=>{document.hidden||A()}),X()&&Notification.permission==="granted"&&setTimeout(()=>{ce().catch(()=>{})},3e3)}),"serviceWorker"in navigator){let e=!1;const t=Date.now();["pointerdown","keydown"].forEach(n=>addEventListener(n,()=>{e=!0},{once:!0,capture:!0})),navigator.serviceWorker.addEventListener("message",n=>{if(!n.data||n.data.type!=="biz-update")return;let a=!1;try{a=sessionStorage.getItem("biz-upd")==="1",sessionStorage.setItem("biz-upd","1")}catch{}if(!a&&!e&&Date.now()-t<1e4)location.reload();else{const i=document.createElement("button");i.type="button",i.className="updpill",i.textContent="\u2728 Yeni s\xFCr\xFCm haz\u0131r \xB7 Yenile",i.onclick=()=>location.reload(),document.body.append(i)}}),addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").then(n=>{document.addEventListener("visibilitychange",()=>{document.hidden||n.update().catch(()=>{})})}).catch(()=>{})})}})();</script>
 <script>(() => {
   const $ = (s) => document.querySelector(s);
   const TRM = ["Ocak", "\u015Eubat", "Mart", "Nisan", "May\u0131s", "Haziran", "Temmuz", "A\u011Fustos", "Eyl\xFCl", "Ekim", "Kas\u0131m", "Aral\u0131k"];
@@ -875,12 +895,88 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
   function who(id) {
     if (!id) return { name: "", img: null };
     const p = S.people[id];
-    if (id === S.me) return { name: "Sen", img: (p == null ? void 0 : p.avatarUrl) || null };
-    return { name: p && p.name || "Sevgilin", img: (p == null ? void 0 : p.avatarUrl) || null };
+    const opaque = /^u_[A-Za-z0-9_-]{16,}$/.test(id);
+    return { name: p && p.name || (opaque ? id === S.me ? "Sen" : "Sevgilin" : String(id)), img: (p == null ? void 0 : p.avatarUrl) || null };
   }
-  function byLine(id, at, extra) {
-    const w = who(id);
-    return el("div", { class: "by" }, w.img ? el("img", { src: w.img, alt: "" }) : null, w.name || "", at ? " \xB7 ".concat(new Date(at).toLocaleDateString("tr-TR", { day: "numeric", month: "short" })) : "", extra || null);
+  function ago(at) {
+    const m = Math.floor((Date.now() - at) / 6e4);
+    if (m < 1) return "az \xF6nce";
+    if (m < 60) return m + " dk \xF6nce";
+    const h = Math.floor(m / 60);
+    if (h < 24) return h + " saat \xF6nce";
+    const d = new Date(at), y = /* @__PURE__ */ new Date();
+    y.setDate(y.getDate() - 1);
+    if (d.toDateString() === y.toDateString()) return "d\xFCn " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    return d.toLocaleDateString("tr-TR", { day: "numeric", month: "short" }) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  const SPOT_RE = /^https:\/\/([a-z0-9-]+\.)*spotify\.(com|link)\//i;
+  function spotifyUri(u) {
+    const m = /open\.spotify\.com\/(?:intl-[a-z]{2}(?:-[a-z]{2})?\/)?(?:embed\/)?(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]{10,})/i.exec(u || "");
+    return m ? "spotify:".concat(m[1].toLowerCase(), ":").concat(m[2]) : null;
+  }
+  function openSpotify(url) {
+    if (!SPOT_RE.test(url || "")) return;
+    const uri = spotifyUri(url);
+    if (!uri) {
+      window.open(url, "_blank", "noopener");
+      return;
+    }
+    let left = false;
+    const onHide = () => {
+      if (document.hidden) left = true;
+    };
+    document.addEventListener("visibilitychange", onHide);
+    addEventListener("pagehide", onHide);
+    setTimeout(() => {
+      document.removeEventListener("visibilitychange", onHide);
+      removeEventListener("pagehide", onHide);
+      if (left || document.hidden) return;
+      const t = $("#spotFallback");
+      $("#spotFallbackLink").href = url;
+      t.hidden = false;
+      clearTimeout(t._t);
+      t._t = setTimeout(() => {
+        t.hidden = true;
+      }, 8e3);
+    }, 1800);
+    location.href = uri;
+  }
+  async function spotifyMeta(url) {
+    try {
+      const r = await Promise.race([fetch("https://open.spotify.com/oembed?url=" + encodeURIComponent(url)), new Promise((_, j2) => setTimeout(() => j2(0), 4e3))]);
+      if (!r.ok) return {};
+      const j = await r.json();
+      return { title: String(j.title || "").slice(0, 120), thumb: /^https:\/\/[a-z0-9.-]*scdn\.co\//.test(j.thumbnail_url || "") ? j.thumbnail_url : "" };
+    } catch (e) {
+      return {};
+    }
+  }
+  function songTile(s, opt) {
+    opt = opt || {};
+    const ok = SPOT_RE.test(s.url || ""), thumb = /^https:\/\/[a-z0-9.-]*scdn\.co\//.test(s.thumb || "") ? s.thumb : "";
+    return el(
+      "div",
+      {
+        class: "song" + (ok ? " tap" : ""),
+        role: ok ? "button" : null,
+        tabindex: ok ? "0" : null,
+        "aria-label": ok ? "".concat(s.text || "\u015Eark\u0131", " \u2014 Spotify\u2019da a\xE7") : null,
+        onclick: (e) => {
+          if (ok && !e.target.closest(".iconbtn,.datebtn")) openSpotify(s.url);
+        },
+        onkeydown: (e) => {
+          if (ok && e.key === "Enter" && e.target === e.currentTarget) openSpotify(s.url);
+        }
+      },
+      thumb ? el("img", { class: "art", src: thumb, alt: "", loading: "lazy" }) : el("span", { class: "sp" }, ic("play")),
+      el("div", { class: "grow" }, el("div", { class: "st", text: s.text || "Spotify \u015Fark\u0131s\u0131" }), opt.sub || null),
+      ok ? el("span", { class: "spgo" }, ic("play"), "A\xE7") : null,
+      opt.del || null
+    );
+  }
+  function byLine(id, at, extra, verb) {
+    const w = who(id), t = [w.name, verb].filter(Boolean).join(" ");
+    return el("div", { class: "by" }, w.img ? el("img", { src: w.img, alt: "" }) : null, t ? el("b", { class: "byname", text: t }) : null, at ? (t ? " \xB7 " : "") + ago(at) : "", extra || null);
   }
   let peopleBusy = false;
   function ensurePeople() {
@@ -928,11 +1024,15 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
     }
     try {
       await S.db.collection(col).add({ ...data, by: S.me || null, at: Date.now() });
-      return true;
     } catch (e) {
       toast(errMsg(e));
       return false;
     }
+    try {
+      window.__bizNotify && window.__bizNotify(col, data);
+    } catch (e) {
+    }
+    return true;
   }
   async function del(col, id) {
     try {
@@ -1422,15 +1522,12 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
     }
   }
   const isLocked = (l) => !isKey(l.openOn) || l.openOn > todayKey();
-  function songCard(url, name) {
-    const safe = /^https:\/\//.test(url || "");
+  function songCard(url, name, thumb) {
     return el(
       "div",
       { class: "songcard" },
-      el("span", { class: "sp" }, ic("play")),
       el("span", { class: "small muted", style: "font-weight:800", text: "Bu mektubun \u015Fark\u0131s\u0131" }),
-      el("b", { text: name || "Spotify \u015Fark\u0131s\u0131" }),
-      safe ? el("a", { href: url, target: "_blank", rel: "noopener" }, "Spotify\u2019da dinle \u2192") : null
+      songTile({ url, text: name, thumb })
     );
   }
   function renderLetters() {
@@ -1465,14 +1562,14 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
           el("div", { style: "font-family:var(--display);font-size:20px;font-weight:600;overflow-wrap:anywhere", text: sel.title || "Mektup" }),
           "".concat(fmtShort(sel.openOn), " tarihinde a\xE7\u0131lacak \xB7 ").concat(rel(diffDays(t, sel.openOn)))
         )),
-        el("div", { class: "row" }, byLine(sel.by, sel.at), el("span", { class: "small muted", text: mine ? "\xB7 Senin mektubun, o g\xFCn birlikte okuyacaks\u0131n\u0131z." : "\xB7 Sana bir mektup var, sabret \u2665" }), delBtn)
+        el("div", { class: "row" }, byLine(sel.by, sel.at, null, "yazd\u0131"), el("span", { class: "small muted", text: mine ? "\xB7 Senin mektubun, o g\xFCn birlikte okuyacaks\u0131n\u0131z." : "\xB7 Sana bir mektup var, sabret \u2665" }), delBtn)
       );
       const photos = (sel.photos || []).filter((x) => typeof x === "string"), audios = (sel.audios || []).filter((x) => typeof x === "string"), hasSong = !!sel.songUrl;
       return el(
         "article",
         { class: "paper fade-in" },
         el("h3", { text: sel.title || "Mektup" }),
-        el("div", { class: "meta" }, byLine(sel.by, sel.at), sel.openOn && sel.openOn > new Date(sel.at || 0).toISOString().slice(0, 10) ? el("span", { class: "pill lilac", text: "".concat(fmtShort(sel.openOn), " tarihinde a\xE7\u0131ld\u0131") }) : null, delBtn),
+        el("div", { class: "meta" }, byLine(sel.by, sel.at, null, "yazd\u0131"), sel.openOn && sel.openOn > new Date(sel.at || 0).toISOString().slice(0, 10) ? el("span", { class: "pill lilac", text: "".concat(fmtShort(sel.openOn), " tarihinde a\xE7\u0131ld\u0131") }) : null, delBtn),
         el(
           "div",
           { class: "lcols" + (hasSong ? " hasSong" : "") },
@@ -1487,7 +1584,7 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
               audios.map((id) => audioRow(id))
             ) : null
           ),
-          hasSong ? songCard(sel.songUrl, sel.songName) : null
+          hasSong ? songCard(sel.songUrl, sel.songName, sel.songThumb) : null
         )
       );
     });
@@ -1698,27 +1795,23 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
         S.assets && S.assets.delete(x.assetId).catch(() => {
         });
       }
-    }), byLine(x.by, x.at))) : el("div", { class: "small muted", text: "Sesini b\u0131rak, sonra dinlesin \u2665" }));
+    }), byLine(x.by, x.at, null, "kaydetti"))) : el("div", { class: "small muted", text: "Sesini b\u0131rak, sonra dinlesin \u2665" }));
     paint($("#noteList"), k + JSON.stringify(b.notes.map((n) => [n.id, n.text, n.by])) + S.pv, () => b.notes.length ? b.notes.map((n) => el(
       "div",
       { class: "note" },
       el("p", { text: n.text || "" }),
       byLine(n.by, n.at, el("button", { class: "iconbtn", type: "button", "aria-label": "Notu sil", style: "width:28px;height:28px;margin-left:auto", onclick: async () => {
         if (await ask("Bu not silinsin mi?")) del("entries", n.id);
-      } }, ic("trash")))
+      } }, ic("trash")), "yazd\u0131")
     )) : el("div", { class: "small muted", text: "Bu g\xFCne dair ilk notu sen yaz." }));
-    paint($("#dSongs"), k + JSON.stringify(b.songs.map((s) => [s.id, s.url, s.text])) + S.pv, () => b.songs.length ? b.songs.map((s) => {
-      const safe = /^https:\/\//.test(s.url || "");
-      return el(
-        "div",
-        { class: "song" },
-        el("span", { class: "sp" }, ic("play")),
-        el("div", { class: "grow" }, safe ? el("a", { href: s.url, target: "_blank", rel: "noopener", text: s.text || "Spotify\u2019da dinle" }) : el("span", { text: s.text || "\u015Eark\u0131" }), byLine(s.by, null)),
-        el("button", { class: "iconbtn", type: "button", "aria-label": "\u015Eark\u0131y\u0131 kald\u0131r", onclick: async () => {
+    paint($("#dSongs"), k + JSON.stringify(b.songs.map((s) => [s.id, s.url, s.text, s.thumb])) + S.pv, () => b.songs.length ? b.songs.map(
+      (s) => songTile(s, {
+        sub: byLine(s.by, s.at, null, "ekledi"),
+        del: el("button", { class: "iconbtn", type: "button", "aria-label": "\u015Eark\u0131y\u0131 kald\u0131r", onclick: async () => {
           if (await ask("Bu \u015Fark\u0131 bu g\xFCnden kald\u0131r\u0131ls\u0131n m\u0131?")) del("entries", s.id);
         } }, ic("x"))
-      );
-    }) : el("div", { class: "small muted", text: "Bu g\xFCn\xFCn \u015Fark\u0131s\u0131 ne?" }));
+      })
+    ) : el("div", { class: "small muted", text: "Bu g\xFCn\xFCn \u015Fark\u0131s\u0131 ne?" }));
   }
   async function dayPhotos(k, files) {
     let i = 0;
@@ -1918,7 +2011,10 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
     else if (s.t === "song") inner = [
       el("div", { class: "ssmall", text: "bu g\xFCn\xFCn \u015Fark\u0131s\u0131" }),
       el("div", { class: "shand", text: s.name || "Spotify \u015Fark\u0131s\u0131" }),
-      /^https:\/\//.test(s.url || "") ? el("a", { class: "sspot", href: s.url, target: "_blank", rel: "noopener", onpointerdown: stop, onpointerup: stop, onclick: stop }, ic("play"), "Spotify\u2019da dinle") : null
+      SPOT_RE.test(s.url || "") ? el("button", { type: "button", class: "sspot", onpointerdown: stop, onpointerup: (e) => {
+        stop(e);
+        openSpotify(s.url);
+      }, onclick: stop }, ic("play"), "Spotify\u2019da a\xE7") : null
     ];
     else if (s.t === "stat") inner = [el("div", { class: "sbig", text: String(s.big) }), el("div", { class: "shand", text: s.label }), s.sub ? el("div", { class: "ssmall", text: s.sub }) : null];
     else if (s.t === "emoji") inner = [el("div", { class: "semoji", text: s.e }), el("div", { class: "shand", text: s.label }), s.sub ? el("div", { class: "ssmall", text: s.sub }) : null];
@@ -2104,8 +2200,8 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
     const A = activity().slice(0, 60);
     paint($("#notifList"), JSON.stringify([A.map((a) => a.id), notifCut, S.pv]), () => A.length ? A.map((a) => {
       const w = who(a.by).name, isNew = fromOther(a) && a.at > notifCut;
-      const ago = Math.round((Date.now() - a.at) / 6e4);
-      const when = ago < 1 ? "\u015Fimdi" : ago < 60 ? "".concat(ago, " dk \xF6nce") : ago < 1440 ? "".concat(Math.round(ago / 60), " saat \xF6nce") : new Date(a.at).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
+      const ago2 = Math.round((Date.now() - a.at) / 6e4);
+      const when = ago2 < 1 ? "\u015Fimdi" : ago2 < 60 ? "".concat(ago2, " dk \xF6nce") : ago2 < 1440 ? "".concat(Math.round(ago2 / 60), " saat \xF6nce") : new Date(a.at).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
       return el(
         "button",
         { class: "nitem", type: "button", onclick: () => a.go() },
@@ -2298,10 +2394,17 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
         toast("Ge\xE7erli bir Spotify linki yap\u0131\u015Ft\u0131r.");
         return $("#songUrl").focus();
       }
-      if (await addTo("entries", { date: S.open, kind: "song", url: u, text: $("#songName").value.trim() })) {
+      const btn = $("#songAdd");
+      btn.disabled = true;
+      const k = S.open;
+      const meta = await spotifyMeta(u);
+      const data = { date: k, kind: "song", url: u, text: $("#songName").value.trim() || meta.title || "" };
+      if (meta.thumb) data.thumb = meta.thumb;
+      if (await addTo("entries", data)) {
         $("#songUrl").value = "";
         $("#songName").value = "";
       }
+      btn.disabled = false;
     };
     $("#lbClose").onclick = closePhoto;
     $("#lbDel").onclick = async () => {
@@ -2384,8 +2487,10 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
       }
       const data = { title, body, openOn, photos: C.photos, audios: C.audios };
       if (song) {
+        const meta = await spotifyMeta(song);
         data.songUrl = song;
-        data.songName = $("#lSongName").value.trim();
+        data.songName = $("#lSongName").value.trim() || meta.title || "";
+        if (meta.thumb) data.songThumb = meta.thumb;
       }
       $("#lSubmit").disabled = true;
       if (await addTo("letters", data)) {
@@ -2465,6 +2570,12 @@ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-are
         schedule();
       }
     }, 1e3);
+    setInterval(() => {
+      if (!document.hidden) {
+        S.pv++;
+        schedule();
+      }
+    }, 6e4);
   }
   async function init() {
     wire();
